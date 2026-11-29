@@ -38,10 +38,14 @@ SITE = {
     "hours_human": "Monday to Friday, 9:00 to 18:00",
     "support_human": "24/7 on WhatsApp and phone",
     "areas": ["Dubai", "Abu Dhabi", "Sharjah", "Ras Al Khaimah", "Saudi Arabia", "Qatar", "Oman", "Kuwait", "Bahrain"],
-    # Social profiles: paste the full URL once each account exists; empty ones are hidden automatically.
-    "instagram": "",   # e.g. "https://www.instagram.com/lumesova"
-    "linkedin": "",    # e.g. "https://www.linkedin.com/company/lumesova"
-    "pinterest": "",
+    # Social profiles. These are PLACEHOLDER links (expected handles) shown in the footer and phone menu.
+    # When an account is created, paste its real URL here and add its key to "socials_live" so Google
+    # also links it to the business. An empty value hides that icon.
+    "instagram": "https://www.instagram.com/lumesova",
+    "linkedin": "https://www.linkedin.com/company/lumesova",
+    "facebook": "https://www.facebook.com/lumesova",
+    "pinterest": "https://www.pinterest.com/lumesova",
+    "socials_live": [],   # e.g. ["linkedin"] once that page really exists
     "map_query": "Business Bay, Dubai",   # TODO: business name/address for the Google map
     "og_default": "/assets/img/og-image.jpg",
 }
@@ -62,6 +66,7 @@ ICONS = {
     "linkedin": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11.5H3V9.75zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6.1v5.8h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7v5.2h-4V9.75z"/></svg>',
     "pinterest": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0a12 12 0 0 0-4.4 23.2c-.1-.9-.2-2.4 0-3.4l1.4-6s-.3-.7-.3-1.8c0-1.7 1-2.9 2.2-2.9 1 0 1.5.8 1.5 1.7 0 1-.7 2.6-1 4-.3 1.2.6 2.2 1.8 2.2 2.1 0 3.8-2.2 3.8-5.5 0-2.9-2.1-4.9-5-4.9-3.4 0-5.4 2.6-5.4 5.2 0 1 .4 2.1.9 2.7.1.1.1.2.1.4l-.3 1.4c-.1.2-.2.3-.4.2-1.5-.7-2.4-2.9-2.4-4.6 0-3.8 2.7-7.2 7.9-7.2 4.1 0 7.3 2.9 7.3 6.9 0 4.1-2.6 7.5-6.2 7.5-1.2 0-2.4-.6-2.8-1.4l-.7 2.9c-.3 1-1 2.3-1.5 3.1A12 12 0 1 0 12 0z"/></svg>',
     "quote": '<svg viewBox="0 0 48 36" aria-hidden="true" fill="currentColor"><path d="M0 36V22.3C0 9.9 6.4 2.5 19.2 0l1.9 4.3C14 6.2 10.4 10.1 10.1 16h9.1v20H0zm26.8 0V22.3C26.8 9.9 33.2 2.5 46 0l2 4.3c-7.1 1.9-10.8 5.8-11.1 11.7H46v20H26.8z"/></svg>',
+    "facebook": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8V22h3.4z"/></svg>',
     # service icons (line style)
     "plans": '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36"/><path d="M6 22h14v20M20 6v10M30 22h12M30 22v8"/><circle cx="13" cy="14" r="2"/><circle cx="36" cy="14" r="2"/><circle cx="36" cy="36" r="2"/></svg>',
     "calc": '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l-12 16h24z"/><path d="M14 30l-4 12M24 30v12M34 30l4 12"/></svg>',
@@ -141,7 +146,7 @@ def org_schema():
             "availableLanguage": ["English"],
         },
         "areaServed": [{"@type": "Place", "name": a} for a in s["areas"]],
-        **({"sameAs": socials} if (socials := [u for u in (s["instagram"], s["linkedin"], s["pinterest"]) if u]) else {}),
+        **({"sameAs": socials} if (socials := [s[k] for k in s["socials_live"] if s.get(k)]) else {}),
         "hasOfferCatalog": {
             "@type": "OfferCatalog",
             "name": "Lighting design & supply",
@@ -246,6 +251,16 @@ PRODUCT_CATS = [
 ]
 
 
+SOCIALS = (("instagram", "Instagram"), ("linkedin", "LinkedIn"), ("facebook", "Facebook"), ("pinterest", "Pinterest"))
+
+
+def socials_html():
+    return "".join(
+        f'<a href="{SITE[k]}" target="_blank" rel="noopener me" aria-label="Lumesova on {label}">{ICONS[k]}</a>'
+        for k, label in SOCIALS if SITE.get(k)
+    )
+
+
 def mega_menu():
     cols = ""
     for key, title, sub, more in (("brand", "Brand collection", "Established brands", "View all brands"),
@@ -304,6 +319,7 @@ def header(meta):
     <a href="tel:{SITE['phone'].replace(' ', '')}">{SITE['phone']}</a>
     <a href="mailto:{SITE['email']}">{SITE['email']}</a>
     <span>{SITE['city']}, {SITE['country_name']}</span>
+    <div class="socials">{socials_html()}</div>
   </div>
 </div>
 """
@@ -313,10 +329,7 @@ def footer():
     s = SITE
     plinks = "\n".join(f'<li><a href="/products/#{a}">{n}</a></li>' for n, a in (("Brand collection", "brand"), ("Essentials collection", "essentials")) ) + "\n" + \
         "\n".join(f'<li><a href="/products/#brand-{a}">{n}</a></li>' for n, a in PRODUCT_CATS[:2] + PRODUCT_CATS[4:])
-    socials = "".join(
-        f'<a href="{s[k]}" target="_blank" rel="noopener" aria-label="{label}">{ICONS[k]}</a>'
-        for k, label in (("instagram", "Instagram"), ("linkedin", "LinkedIn"), ("pinterest", "Pinterest")) if s[k]
-    )
+    socials = socials_html()
     return f"""<footer class="site-footer">
   <div class="container">
     <div class="footer-top">
@@ -324,6 +337,7 @@ def footer():
         <a class="footer-brand" href="/" aria-label="{s['name']} home"><span class="logo-mark" aria-hidden="true"></span><span class="wordmark wordmark--lg" aria-hidden="true"><span class="wordmark__name">Lumesova</span><span class="wordmark__sub">Lighting Studio</span></span></a>
         <p class="footer-tagline">{s['tagline']}</p>
         <p class="footer-tag">A premium lighting design consultancy in Dubai. We design the lighting and supply the fixtures for villas, hotels, workspaces and developments, from concept to fixture.</p>
+        {f'<div class="socials footer-socials">{socials}</div>' if socials else ''}
       </div>
       <div class="footer-cols">
         <div class="footer-col">
@@ -354,7 +368,7 @@ def footer():
     </div>
     <div class="footer-bottom">
       <p>&copy; 2026-<span data-year-end>{max(2027, datetime.date.today().year)}</span> {s['name']}. All rights reserved.</p>
-      {f'<div class="socials">{socials}</div>' if socials else ''}
+
     </div>
   </div>
 </footer>

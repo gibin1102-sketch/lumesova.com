@@ -928,3 +928,9 @@ h1, h2, h3, h4, .statement { color: var(--heading); }
 .faq details p { padding-bottom: 1.4rem; padding-right: 2.5rem; font-size: 0.95rem; line-height: 1.75; }
 .faq summary::after { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; font-size: 1.1rem; line-height: 1; }
 .faq details[open] summary { color: var(--brass); }
+
+/* Social icons: footer (under the logo) and phone menu */
+.footer-socials { margin-top: 1.25rem; }
+.socials a { width: 38px; height: 38px; color: var(--plaster); }
+.socials svg { width: 16px; height: 16px; }
+.mobile-menu__foot .socials { margin-top: 0.25rem; }
