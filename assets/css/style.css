@@ -847,3 +847,16 @@ h1, h2, h3, h4, .statement { color: var(--heading); }
 .wa-float__label { top: -5px; right: -7px; padding: 1px 5px; font-size: 9px; background: var(--ink); color: #fff; box-shadow: 0 0 0 1.5px #fff; }
 @media (hover: hover) and (pointer: fine) { .wa-float:hover { background: #1ebe5d; } }
 @media (max-width: 640px) { .wa-float { width: 46px; height: 46px; } .wa-float svg { width: 22px; height: 22px; } }
+
+/* Dropdown panel in Warm Ivory so it stands out clearly over dark photo banners */
+.mega { background: var(--ivory); color: var(--ink); border-color: rgba(20, 33, 61, 0.1); box-shadow: 0 24px 60px rgba(8, 14, 30, 0.4), 0 2px 8px rgba(8, 14, 30, 0.12); --heading: var(--ink); }
+.mega__title { color: var(--brass); }
+.mega__sub { color: var(--muted); }
+.mega ul, .mega li { border-color: var(--line); }
+.mega li a { color: var(--ink); }
+.mega__all { color: var(--brass); font-weight: 600; }
+.mega a:focus-visible { outline-color: var(--brass); }
+@media (hover: hover) and (pointer: fine) {
+  .mega li a:hover { color: var(--brass); }
+  .mega__all:hover { color: var(--ink); }
+}
