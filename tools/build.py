@@ -353,7 +353,6 @@ def footer():
           <ul>
             <li>{address_html()}</li>
             <li><a href="tel:{s['phone'].replace(' ', '')}">{s['phone']}</a></li>
-            <li><a href="https://wa.me/{s['whatsapp']}" target="_blank" rel="noopener">WhatsApp us</a></li>
             <li><a href="mailto:{s['email']}">{s['email']}</a></li>
           </ul>
         </div>
@@ -365,7 +364,7 @@ def footer():
     </div>
   </div>
 </footer>
-<a class="wa-float" href="https://wa.me/{s['whatsapp']}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp, 24/7 support">{ICONS['whatsapp']}<span class="wa-float__label" aria-hidden="true">24/7</span></a>
+<a class="wa-float" href="https://wa.me/{s['whatsapp']}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">{ICONS['whatsapp']}</a>
 </body>
 </html>
 """
