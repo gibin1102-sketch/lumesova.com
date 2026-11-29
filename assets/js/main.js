@@ -257,11 +257,27 @@
   /* ---- Pointer light (desktop only): a soft glow that follows the cursor ---- */
   if (finePointer && !reduceMotion) {
     $$("[data-glow]").forEach(function (el) {
+      // The light eases toward the cursor (no jitter) and fades in/out on enter/leave
+      var tx = 0, ty = 0, x = 0, y = 0, raf = 0, started = false;
+      function tick() {
+        x += (tx - x) * 0.14; y += (ty - y) * 0.14;
+        el.style.setProperty("--mx", x.toFixed(1) + "px");
+        el.style.setProperty("--my", y.toFixed(1) + "px");
+        raf = (Math.abs(tx - x) > 0.4 || Math.abs(ty - y) > 0.4) ? requestAnimationFrame(tick) : 0;
+      }
       el.addEventListener("pointermove", function (e) {
         var r = el.getBoundingClientRect();
-        el.style.setProperty("--mx", (e.clientX - r.left) + "px");
-        el.style.setProperty("--my", (e.clientY - r.top) + "px");
+        tx = e.clientX - r.left; ty = e.clientY - r.top;
+        if (!started) { x = tx; y = ty; started = true; }
+        if (!raf) raf = requestAnimationFrame(tick);
       });
+      el.addEventListener("pointerenter", function (e) {
+        var r = el.getBoundingClientRect();
+        x = tx = e.clientX - r.left; y = ty = e.clientY - r.top; started = true;
+        el.style.setProperty("--mx", x + "px"); el.style.setProperty("--my", y + "px");
+        el.classList.add("is-lit");
+      });
+      el.addEventListener("pointerleave", function () { el.classList.remove("is-lit"); started = false; });
     });
   }
 
