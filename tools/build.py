@@ -329,16 +329,17 @@ def footer():
       <div>
         <a class="footer-brand" href="/" aria-label="{s['name']} home"><span class="logo-mark" aria-hidden="true"></span><span class="wordmark wordmark--lg" aria-hidden="true"><span class="wordmark__name">Lumesova</span><span class="wordmark__sub">Lighting Studio</span></span></a>
         <p class="footer-tagline">{s['tagline']}</p>
-        <p class="footer-tag">A premium lighting design consultancy for hospitality, residential, retail and architectural projects across the UAE and GCC, with premium fixtures supplied end to end.</p>
+        <p class="footer-tag">A premium lighting design consultancy in Dubai. We design the lighting and supply the fixtures for villas, hotels, workspaces and developments, from concept to fixture.</p>
       </div>
       <div class="footer-cols">
         <div class="footer-col">
           <h2>Company</h2>
           <ul>
+            <li><a href="/">Home</a></li>
             <li><a href="/services/">Services</a></li>
             <li><a href="/projects/">Inspiration</a></li>
             <li><a href="/about/">About us</a></li>
-            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/contact/?interest=Lighting%20design">Book a consultation</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -348,13 +349,12 @@ def footer():
           </ul>
         </div>
         <div class="footer-col">
-          <h2>Visit</h2>
+          <h2>Contact</h2>
           <ul>
             <li>{address_html()}</li>
             <li><a href="tel:{s['phone'].replace(' ', '')}">{s['phone']}</a></li>
+            <li><a href="https://wa.me/{s['whatsapp']}" target="_blank" rel="noopener">WhatsApp us</a></li>
             <li><a href="mailto:{s['email']}">{s['email']}</a></li>
-            <li>Office: {s['hours_human']}</li>
-            <li class="footer-support"><span class="live-dot" aria-hidden="true"></span>Support: {s['support_human']}</li>
           </ul>
         </div>
       </div>

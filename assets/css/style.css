@@ -860,3 +860,17 @@ h1, h2, h3, h4, .statement { color: var(--heading); }
   .mega li a:hover { color: var(--brass); }
   .mega__all:hover { color: var(--ink); }
 }
+
+/* Footer polish: brand block aligned left, calmer logo size, clearer columns */
+.footer-brand { align-items: flex-start; gap: 0.9rem; }
+.footer-brand .logo-mark { width: 64px; height: 70px; }
+.footer-brand .wordmark { align-items: center; }
+.wordmark--lg .wordmark__name { font-size: 28px; }
+.wordmark--lg .wordmark__sub { margin-top: 7px; font-size: 12px; }
+.footer-tagline { margin-top: 1.5rem; }
+.footer-tag { line-height: 1.75; }
+.footer-col a { color: var(--plaster); opacity: 0.86; transition: opacity 0.3s, color 0.3s; }
+.footer-col li { line-height: 1.5; }
+.footer-col ul { gap: 0.75rem; }
+@media (hover: hover) and (pointer: fine) { .footer-col a:hover { opacity: 1; color: var(--brass-2); } }
+@media (min-width: 900px) { .footer-top { align-items: start; } }
