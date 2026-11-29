@@ -47,11 +47,21 @@ def icon(size, pad_ratio, path, bg=INK, svg="logo-mark-light.svg"):
     return save_png(doc, path, size)
 
 
-icon(180, 0.16, ROOT / "apple-touch-icon.png")
-icon(192, 0.16, IMG / "logo-192.png")
-icon(512, 0.16, IMG / "logo-512.png")
-icon(512, 0.26, IMG / "logo-512-maskable.png")
-pix32 = icon(64, 0.10, IMG / "_fav64.png")
+# Bold version of the mark for tiny sizes (browser tabs): the fine double strokes of the
+# logo vanish at 16-32px, so we thicken them with a matching outline stroke.
+GOLD = "#f2dcae"
+_m = (IMG / "logo-mark-light.svg").read_text()
+_vb = _m.split('viewBox="')[1].split('"')[0]
+_d = _m.split(' d="')[1].split('"')[0]
+(IMG / "_mark-bold.svg").write_text(
+    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{_vb}">'
+    f'<path fill="{GOLD}" stroke="{GOLD}" stroke-width="9" stroke-linejoin="round" fill-rule="nonzero" d="{_d}"/></svg>')
+
+icon(180, 0.12, ROOT / "apple-touch-icon.png", svg="_mark-bold.svg")
+icon(192, 0.12, IMG / "logo-192.png", svg="_mark-bold.svg")
+icon(512, 0.12, IMG / "logo-512.png", svg="_mark-bold.svg")
+icon(512, 0.24, IMG / "logo-512-maskable.png", svg="_mark-bold.svg")
+pix32 = icon(64, 0.05, IMG / "_fav64.png", svg="_mark-bold.svg")
 
 # favicon.ico (PNG-in-ICO, supported by all modern browsers)
 from PIL import Image  # noqa: E402  (Pillow)
@@ -63,12 +73,13 @@ mark = (IMG / "logo-mark-light.svg").read_text()
 vb = mark.split('viewBox="')[1].split('"')[0]
 x, y, w, h = map(float, vb.split())
 path_d = mark.split(' d="')[1].split('"')[0]
-side = max(w, h) * 1.3
+side = max(w, h) * 1.1   # mark fills the tab icon (was 1.3 = lots of empty border)
 cx, cy = x + w / 2, y + h / 2
 fav = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{cx - side/2:.1f} {cy - side/2:.1f} {side:.1f} {side:.1f}">'
-       f'<rect x="{cx - side/2:.1f}" y="{cy - side/2:.1f}" width="{side:.1f}" height="{side:.1f}" rx="{side*0.18:.1f}" fill="#151412"/>'
-       f'<path fill="#e9d3a6" fill-rule="evenodd" d="{path_d}"/></svg>')
+       f'<rect x="{cx - side/2:.1f}" y="{cy - side/2:.1f}" width="{side:.1f}" height="{side:.1f}" rx="{side*0.2:.1f}" fill="#151412"/>'
+       f'<path fill="{GOLD}" stroke="{GOLD}" stroke-width="9" stroke-linejoin="round" d="{path_d}"/></svg>')
 (IMG / "favicon.svg").write_text(fav)
+(IMG / "_mark-bold.svg").unlink()
 
 # Open Graph / social share image 1200x630 on plaster, like the wall mockup
 doc, page = canvas(1200, 630, PLASTER)

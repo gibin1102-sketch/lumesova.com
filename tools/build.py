@@ -50,7 +50,7 @@ NAV = [
     ("services", "Services", "Design"),
     ("products", "Supply", "Specified fixtures"),
     ("projects", "Inspiration", "Ideas"),
-    ("about", "Studio", "About"),
+    ("about", "About", "Company"),
     ("contact", "Contact", "Enquire"),
 ]
 
@@ -116,7 +116,7 @@ def org_schema():
         "@id": s["url"] + "/#business",
         "name": s["name"],
         "alternateName": s["short"],
-        "description": "Lighting design and consultancy studio in Dubai: lighting design, consultancy, smart controls, installation supervision and aftercare, with supply of premium architectural and decorative lighting across the UAE and GCC.",
+        "description": "Premium lighting design consultancy in Dubai: lighting design, consultancy, smart controls, installation supervision and aftercare, with supply of premium architectural and decorative lighting across the UAE and GCC.",
         "url": s["url"] + "/",
         "logo": s["url"] + "/assets/img/logo-512.png",
         "image": s["url"] + s["og_default"],
@@ -303,15 +303,15 @@ def footer():
       <div>
         <a href="/" aria-label="{s['name']} home"><span class="logo-full footer-logo" aria-hidden="true"></span></a>
         <p class="footer-tagline">{s['tagline']}</p>
-        <p class="footer-tag">A lighting design and consultancy studio for hospitality, residential, retail and architectural projects across the UAE and GCC, with premium fixtures supplied end to end.</p>
+        <p class="footer-tag">A premium lighting design consultancy for hospitality, residential, retail and architectural projects across the UAE and GCC, with premium fixtures supplied end to end.</p>
       </div>
       <div class="footer-cols">
         <div class="footer-col">
-          <h2>Studio</h2>
+          <h2>Company</h2>
           <ul>
             <li><a href="/services/">Services</a></li>
             <li><a href="/projects/">Inspiration</a></li>
-            <li><a href="/about/">About the studio</a></li>
+            <li><a href="/about/">About us</a></li>
             <li><a href="/contact/">Contact</a></li>
           </ul>
         </div>
@@ -327,7 +327,7 @@ def footer():
             <li>{address_html()}</li>
             <li><a href="tel:{s['phone'].replace(' ', '')}">{s['phone']}</a></li>
             <li><a href="mailto:{s['email']}">{s['email']}</a></li>
-            <li>Studio: {s['hours_human']}</li>
+            <li>Office: {s['hours_human']}</li>
             <li class="footer-support"><span class="live-dot" aria-hidden="true"></span>Support: {s['support_human']}</li>
           </ul>
         </div>
