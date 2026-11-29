@@ -210,6 +210,7 @@ def head(meta, css_v, js_v):
 {canon_tag}<meta name="theme-color" content="#151412">
 <meta name="color-scheme" content="light only">
 <meta name="format-detection" content="telephone=no">
+<meta name="msvalidate.01" content="FDE87E86DDB63864BD9F72E710543EC4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{e(SITE['name'])}">
 <meta property="og:title" content="{e(title)}">
