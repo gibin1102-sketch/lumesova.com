@@ -48,10 +48,10 @@ SITE = {
 
 NAV = [
     ("services", "Services", "Design"),
-    ("products", "Supply", "Specified fixtures"),
+    ("products", "Products", "Brand & essentials"),
     ("projects", "Inspiration", "Ideas"),
     ("about", "About", "Company"),
-    ("contact", "Contact", "Enquire"),
+    ("contact", "Book a consultation", "Contact"),
 ]
 
 # ---------------------------------------------------------------------------
@@ -207,7 +207,7 @@ def head(meta, css_v, js_v):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="robots" content="{robots}">
-{canon_tag}<meta name="theme-color" content="#151412">
+{canon_tag}<meta name="theme-color" content="#14213d">
 <meta name="color-scheme" content="light only">
 <meta name="format-detection" content="telephone=no">
 <meta name="msvalidate.01" content="FDE87E86DDB63864BD9F72E710543EC4">
@@ -231,7 +231,7 @@ def head(meta, css_v, js_v):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&family=Montserrat:wght@400;500&display=swap">
 <link rel="preload" href="/assets/img/logo-mark.svg" as="image" type="image/svg+xml" crossorigin>
 <link rel="stylesheet" href="/assets/css/style.css?v={css_v}">
 <script>
@@ -242,13 +242,38 @@ def head(meta, css_v, js_v):
 </head>"""
 
 
+PRODUCT_CATS = [
+    ("Decorative lighting", "decorative"),
+    ("Architectural and commercial", "architectural"),
+    ("LED strips and profiles", "led"),
+    ("Drivers, controls and smart", "controls"),
+    ("Outdoor lighting", "outdoor"),
+]
+
+
+def mega_menu():
+    cols = ""
+    for key, title, sub, more in (("brand", "Brand collection", "Established brands", "View all brands"),
+                                  ("essentials", "Essentials collection", "Everyday lighting, well chosen", "View all essentials")):
+        items = "".join(f'<li><a href="/products/#{key}-{a}">{n}</a></li>' for n, a in PRODUCT_CATS)
+        cols += (f'<div class="mega__col"><p class="mega__title">{title}</p><p class="mega__sub">{sub}</p>'
+                 f'<ul>{items}</ul><a class="mega__all" href="/products/#{key}">{more} {ICONS["arrow"]}</a></div>')
+    return f'<div class="mega" id="nav-products">{cols}</div>'
+
+
 def header(meta):
     slug = meta.get("slug", "")
     light = meta.get("header") == "light"
     cur = ' aria-current="page"'
-    links = "\n".join(
-        f'<li><a class="nav__link" href="/{s}/"{cur if s == slug else ""}>{label}</a></li>'
-        for s, label, _ in NAV if s != "contact"
+    def nav_item(s, label):
+        if s == "products":
+            return (f'<li class="nav__item--menu" data-menu><a class="nav__link" href="/products/"{cur if s == slug else ""}>{label}</a>'
+                    f'<button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-products" aria-label="Show product collections">'
+                    f'<svg viewBox="0 0 12 8" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1.5l5 5 5-5"/></svg></button>\n'
+                    f'{mega_menu()}</li>')
+        return f'<li><a class="nav__link" href="/{s}/"{cur if s == slug else ""}>{label}</a></li>'
+    links = f'<li><a class="nav__link" href="/"{cur if slug == "" else ""}>Home</a></li>\n' + "\n".join(
+        nav_item(s, label) for s, label, _ in NAV if s != "contact"
     )
     mobile = "\n".join(
         f'<li><a href="/{s}/"{cur if s == slug else ""}>{label}<small>{sub}</small></a></li>'
@@ -262,7 +287,7 @@ def header(meta):
 <header class="site-header{' site-header--light' if light else ''}">
   <div class="container site-header__inner">
     <a class="brand" href="/" aria-label="{SITE['name']} home">
-      <span class="logo-mark" aria-hidden="true"></span><span class="logo-word" aria-hidden="true"></span>
+      <span class="logo-mark" aria-hidden="true"></span><span class="wordmark" aria-hidden="true"><span class="wordmark__name">Lumesova</span><span class="wordmark__sub">Lighting Studio</span></span>
     </a>
     <nav class="nav" aria-label="Main">
       <ul class="nav__list">
@@ -276,7 +301,7 @@ def header(meta):
 <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
   <nav aria-label="Mobile">
     <ul class="mobile-menu__list">
-<li><a href="/">Home<small>Start</small></a></li>
+<li><a href="/"{cur if slug == "" else ""}>Home<small>Start</small></a></li>
 {mobile}
     </ul>
   </nav>
@@ -292,8 +317,8 @@ def header(meta):
 
 def footer():
     s = SITE
-    products = [("Decorative lighting", "decorative"), ("Architectural lighting", "architectural"), ("Outdoor & landscape", "outdoor"), ("Lighting controls", "controls")]
-    plinks = "\n".join(f'<li><a href="/products/#{a}">{n}</a></li>' for n, a in products)
+    plinks = "\n".join(f'<li><a href="/products/#{a}">{n}</a></li>' for n, a in (("Brand collection", "brand"), ("Essentials collection", "essentials")) ) + "\n" + \
+        "\n".join(f'<li><a href="/products/#brand-{a}">{n}</a></li>' for n, a in PRODUCT_CATS[:2] + PRODUCT_CATS[4:])
     socials = "".join(
         f'<a href="{s[k]}" target="_blank" rel="noopener" aria-label="{label}">{ICONS[k]}</a>'
         for k, label in (("instagram", "Instagram"), ("linkedin", "LinkedIn"), ("pinterest", "Pinterest")) if s[k]
@@ -302,7 +327,7 @@ def footer():
   <div class="container">
     <div class="footer-top">
       <div>
-        <a href="/" aria-label="{s['name']} home"><span class="logo-full footer-logo" aria-hidden="true"></span></a>
+        <a class="footer-brand" href="/" aria-label="{s['name']} home"><span class="logo-mark" aria-hidden="true"></span><span class="wordmark wordmark--lg" aria-hidden="true"><span class="wordmark__name">Lumesova</span><span class="wordmark__sub">Lighting Studio</span></span></a>
         <p class="footer-tagline">{s['tagline']}</p>
         <p class="footer-tag">A premium lighting design consultancy for hospitality, residential, retail and architectural projects across the UAE and GCC, with premium fixtures supplied end to end.</p>
       </div>
@@ -317,7 +342,7 @@ def footer():
           </ul>
         </div>
         <div class="footer-col">
-          <h2>Supply</h2>
+          <h2>Products</h2>
           <ul>
 {plinks}
           </ul>
@@ -406,7 +431,7 @@ def build():
         f"User-agent: *\nAllow: /\nDisallow: /tools/\n\nSitemap: {SITE['url']}/sitemap.xml\n", encoding="utf-8", newline="\n")
     manifest = {
         "name": SITE["name"], "short_name": SITE["short"], "start_url": "/", "display": "standalone",
-        "background_color": "#151412", "theme_color": "#151412",
+        "background_color": "#14213d", "theme_color": "#14213d",
         "icons": [{"src": "/assets/img/logo-192.png", "sizes": "192x192", "type": "image/png"},
                   {"src": "/assets/img/logo-512.png", "sizes": "512x512", "type": "image/png"},
                   {"src": "/assets/img/logo-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],

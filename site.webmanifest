@@ -3,8 +3,8 @@
   "short_name": "Lumesova",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#151412",
-  "theme_color": "#151412",
+  "background_color": "#14213d",
+  "theme_color": "#14213d",
   "icons": [
     {
       "src": "/assets/img/logo-192.png",

@@ -347,6 +347,20 @@
   // Copyright shows 2026-2027, and the end year moves forward by itself after 2027.
   $$("[data-year-end]").forEach(function (el) { el.textContent = Math.max(2027, new Date().getFullYear()); });
 
+  /* ---- Products dropdown: tap/click the arrow, keyboard, Escape, click outside ---- */
+  $$("[data-menu]").forEach(function (item) {
+    var btn = item.querySelector(".nav__toggle");
+    if (!btn) return;
+    function set(open) { item.classList.toggle("is-open", open); btn.setAttribute("aria-expanded", open ? "true" : "false"); }
+    btn.addEventListener("click", function (e) { e.stopPropagation(); set(!item.classList.contains("is-open")); });
+    item.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && item.classList.contains("is-open")) { set(false); btn.focus(); }
+    });
+    item.addEventListener("focusout", function (e) { if (!item.contains(e.relatedTarget)) set(false); });
+    document.addEventListener("click", function (e) { if (!item.contains(e.target)) set(false); });
+    item.querySelectorAll(".mega a").forEach(function (a) { a.addEventListener("click", function () { set(false); }); });
+  });
+
   // Last line on purpose: tells the inline failsafe in <head> the whole script ran without errors.
   window.__lumesova = true;
 })();
