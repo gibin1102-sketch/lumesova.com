@@ -891,3 +891,5 @@ h1, h2, h3, h4, .statement { color: var(--heading); }
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce), (forced-colors: active) {
   .cta[data-glow]::after, .section--dark[data-glow]::after { display: none; }
 }
+/* Breathing room above buttons that follow a list */
+.stack > .checklist + .btn, .stack > ul + .btn { margin-top: 2.5rem; }
