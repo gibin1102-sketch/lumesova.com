@@ -18,3 +18,7 @@ if (-not (Test-Path .deploy-hook)) { throw "Missing .deploy-hook (Vercel deploy 
 $hook = (Get-Content .deploy-hook -Raw).Trim()
 $job = Invoke-RestMethod -Method Post -Uri $hook
 Write-Host "Vercel deploy started (job $($job.job.id)). lumesova.com updates in about a minute."
+
+# Ping Bing/Yandex/etc. once the new version is live
+Start-Sleep -Seconds 60
+& "$PSScriptRoot\indexnow.ps1"
