@@ -893,3 +893,25 @@ h1, h2, h3, h4, .statement { color: var(--heading); }
 }
 /* Breathing room above buttons that follow a list */
 .stack > .checklist + .btn, .stack > ul + .btn { margin-top: 2.5rem; }
+
+/* ---------- Compact footer ---------- */
+.site-footer { padding-top: clamp(3rem, 2rem + 3vw, 4.5rem); font-size: 0.875rem; }
+.footer-top { gap: 2.5rem; padding-bottom: clamp(2.25rem, 1.5rem + 2vw, 3rem); }
+.footer-brand { flex-direction: row; align-items: center; gap: 0.85rem; }
+.footer-brand .logo-mark { width: 44px; height: 48px; }
+.wordmark--lg .wordmark__name { font-size: 22px; }
+.wordmark--lg .wordmark__sub { margin-top: 6px; font-size: 10px; }
+.footer-tagline { margin-top: 1.25rem; font-size: 0.72rem; letter-spacing: 0.24em; }
+.footer-tag { margin-top: 0.75rem; max-width: 22rem; font-size: 0.875rem; line-height: 1.7; }
+.footer-col h2 { margin-bottom: 0.9rem; font-size: 0.72rem; letter-spacing: 0.22em; color: var(--brass-2); }
+.footer-col ul { gap: 0.55rem; }
+.footer-col li { font-size: 0.875rem; line-height: 1.45; }
+.footer-bottom { padding-top: 1.25rem; font-size: 0.75rem; }
+@media (min-width: 900px) {
+  .footer-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 4rem; }
+  .footer-cols { grid-template-columns: 0.9fr 1.2fr 1.1fr; gap: 2rem; }
+}
+@media (max-width: 899px) {
+  .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+  .footer-cols .footer-col:last-child { grid-column: 1 / -1; }
+}
