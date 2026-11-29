@@ -167,6 +167,7 @@ def website_schema():
         "@id": SITE["url"] + "/#website",
         "url": SITE["url"] + "/",
         "name": SITE["name"],
+        "alternateName": ["Lumesova", "lumesova.com"],
         "publisher": {"@id": SITE["url"] + "/#business"},
         "inLanguage": "en",
     }
@@ -224,7 +225,8 @@ def head(meta, css_v, js_v):
 <meta name="twitter:title" content="{e(title)}">
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{e(og_url)}">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/img/logo-192.png" type="image/png" sizes="192x192">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
