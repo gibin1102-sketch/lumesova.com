@@ -1,0 +1,124 @@
+<!--META {
+  "slug": "contact",
+  "crumb": "Contact",
+  "header": "light",
+  "title": "Contact Us | Lighting Design Enquiry Dubai | Lumesova",
+  "description": "Start your lighting design project with Lumesova Lighting Studio in Dubai. Call, email info@lumesova.com or WhatsApp us 24/7.",
+  "priority": "0.8",
+  "schema": [{"@context": "https://schema.org", "@type": "ContactPage", "name": "Contact Lumesova Lighting Studio", "url": "https://lumesova.com/contact/", "about": {"@id": "https://lumesova.com/#business"}}]
+} -->
+<main id="main">
+  <section class="section" style="padding-top:calc(var(--header-h) + clamp(3rem, 6vw, 6rem))">
+    <div class="container">
+      <ol class="breadcrumbs" style="color:var(--muted)"><li><a href="/">Home</a></li><li>Contact</li></ol>
+      <div class="contact-grid">
+        <div class="stack">
+          <span class="eyebrow">Contact</span>
+          <h1 class="h1">Let's talk about <em>your project.</em></h1>
+          <p class="lead">Tell us about your project. Our team handles the planning and all the lighting drawings. We reply within one business day with our approach and a fee proposal.</p>
+          <ul class="contact-list mt-3">
+            <li><span class="label">Phone</span><br><a href="{{PHONE_LINK}}">{{PHONE}}</a></li>
+            <li><span class="label">Email</span><br><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></li>
+            <li><span class="label">WhatsApp</span><br><a href="https://wa.me/{{WA}}" target="_blank" rel="noopener">Message us</a></li>
+            <li><span class="label">Studio</span><br><span class="value">{{ADDRESS}}</span></li>
+            <li><span class="label">Support</span><br><span class="value">24/7 on WhatsApp &amp; phone</span></li>
+            <li><span class="label">Studio hours</span><br><span class="value">{{HOURS}}</span></li>
+          </ul>
+        </div>
+
+        <form class="form" id="enquiry-form" action="mailto:{{EMAIL}}" method="post" data-whatsapp="{{WA}}" data-email="{{EMAIL}}" aria-describedby="form-note">
+          <div class="form__row">
+            <div class="field">
+              <label for="f-name">Full name *</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required placeholder="Your name">
+              <span class="field__error">Please enter your name.</span>
+            </div>
+            <div class="field">
+              <label for="f-email">Email *</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@company.com">
+              <span class="field__error">Please enter a valid email.</span>
+            </div>
+          </div>
+          <div class="form__row">
+            <div class="field">
+              <label for="f-phone">Phone / WhatsApp</label>
+              <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+971">
+            </div>
+            <div class="field">
+              <label for="f-interest">I'm interested in *</label>
+              <select id="f-interest" name="interest" required>
+                <option value="">Select an option</option>
+                <option>Lighting design</option>
+                <option>Calculations &amp; technical design</option>
+                <option>Consultancy &amp; coordination</option>
+                <option>Lighting controls</option>
+                <option>Specification and supply</option>
+                <option>Site supervision</option>
+                <option>Something else</option>
+              </select>
+              <span class="field__error">Please choose an option.</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-project">Project type</label>
+            <select id="f-project" name="project">
+              <option value="">Select a project type</option>
+              <option>Residential / commercial tower</option>
+              <option>Hotel / hospitality</option>
+              <option>Office building</option>
+              <option>Retail / mall</option>
+              <option>Residential development</option>
+              <option>Villa / private residence</option>
+              <option>Restaurant / F&amp;B</option>
+              <option>Façade / landscape</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form__row">
+            <div class="field">
+              <label for="f-stage">Project stage</label>
+              <select id="f-stage" name="stage">
+                <option value="">Select a stage</option>
+                <option>Concept</option>
+                <option>Design development</option>
+                <option>Tender</option>
+                <option>Under construction</option>
+                <option>Existing building / upgrade</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-size">Size (floors or area)</label>
+              <input id="f-size" name="size" type="text" placeholder="e.g. G+20, or 12,000 sq ft">
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-message">Tell us about your project *</label>
+            <textarea id="f-message" name="message" required placeholder="Location, building type, number of floors, timeline and what you need from us."></textarea>
+            <span class="field__error">Please add a short message.</span>
+          </div>
+          <div class="hp" aria-hidden="true"><label for="f-web">Website</label><input id="f-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <div class="row-between" style="align-items:center">
+            <div style="display:flex;flex-wrap:wrap;gap:.75rem">
+              <button class="btn btn--solid" type="submit" value="whatsapp">Send via WhatsApp [[icon:arrow]]</button>
+              <button class="btn" type="submit" value="email">Send via Email</button>
+            </div>
+          </div>
+          <p class="form__note" id="form-note">Your details are only used to reply to your enquiry.</p>
+          <p class="form__status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" style="padding-top:0">
+    <div class="container">
+      <div class="map">
+        <iframe title="Map showing the Lumesova Lighting Studio location" src="https://maps.google.com/maps?q={{MAP_QUERY}}&amp;z=14&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+/* Pre-select the "interested in" option when arriving from a product link (?interest=...) */
+(function(){try{var v=new URLSearchParams(location.search).get('interest');if(!v)return;var s=document.getElementById('f-interest');for(var i=0;i<s.options.length;i++){if(s.options[i].text.toLowerCase()===v.toLowerCase()){s.selectedIndex=i;return;}}var m=document.getElementById('f-message');if(m&&!m.value)m.value='I am interested in: '+v+'\n';}catch(e){}})();
+</script>

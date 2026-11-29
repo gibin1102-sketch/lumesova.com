@@ -1,0 +1,418 @@
+"""
+Lumesova website builder, turns tools/pages/*.html fragments into the final static site.
+
+Run from anywhere:   python tools/build.py
+Output: index.html, <page>/index.html, 404.html, sitemap.xml, robots.txt, site.webmanifest
+
+Edit business details in SITE below, page content in tools/pages/, styles in assets/css/style.css.
+No dependencies, plain Python 3.8+.
+"""
+import datetime
+import hashlib
+import html
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PAGES = ROOT / "tools" / "pages"
+
+# ---------------------------------------------------------------------------
+# Business details, UPDATE THESE (see GUIDE.md). Used on every page + in SEO schema.
+# ---------------------------------------------------------------------------
+SITE = {
+    "url": "https://lumesova.com",
+    "name": "Lumesova Lighting Studio",
+    "short": "Lumesova",
+    "tagline": "Design. Supply. Illumination.",
+    "phone": "+971 54 406 6780",
+    "whatsapp": "971544066780",          # digits only, with country code
+    "email": "info@lumesova.com",
+    "street": "",   # e.g. "Office 1204, Bay Square 5, Business Bay", leave empty until confirmed
+    "city": "Dubai",
+    "region": "Dubai",
+    "country": "AE",
+    "country_name": "United Arab Emirates",
+    "geo": (25.1866, 55.2650),            # TODO: exact map pin
+    "hours": "Mo-Fr 09:00-18:00",
+    "hours_human": "Monday to Friday, 9:00 to 18:00",
+    "support_human": "24/7 on WhatsApp and phone",
+    "areas": ["Dubai", "Abu Dhabi", "Sharjah", "Ras Al Khaimah", "Saudi Arabia", "Qatar", "Oman", "Kuwait", "Bahrain"],
+    # Social profiles: paste the full URL once each account exists; empty ones are hidden automatically.
+    "instagram": "",   # e.g. "https://www.instagram.com/lumesova"
+    "linkedin": "",    # e.g. "https://www.linkedin.com/company/lumesova"
+    "pinterest": "",
+    "map_query": "Business Bay, Dubai",   # TODO: business name/address for the Google map
+    "og_default": "/assets/img/og-image.jpg",
+}
+
+NAV = [
+    ("services", "Services", "Design"),
+    ("products", "Supply", "Specified fixtures"),
+    ("projects", "Inspiration", "Ideas"),
+    ("about", "Studio", "About"),
+    ("contact", "Contact", "Enquire"),
+]
+
+# ---------------------------------------------------------------------------
+ICONS = {
+    "arrow": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
+    "whatsapp": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zm8.3-18.1C18.1 1.5 15.1.3 12 .3 5.5.3.3 5.5.3 12c0 2.1.5 4.1 1.6 5.9L.2 23.7l6-1.6c1.7.9 3.7 1.4 5.7 1.4 6.5 0 11.7-5.2 11.7-11.7.1-3.1-1.1-6-3.3-8.1z"/></svg>',
+    "instagram": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg>',
+    "linkedin": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11.5H3V9.75zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6.1v5.8h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7v5.2h-4V9.75z"/></svg>',
+    "pinterest": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0a12 12 0 0 0-4.4 23.2c-.1-.9-.2-2.4 0-3.4l1.4-6s-.3-.7-.3-1.8c0-1.7 1-2.9 2.2-2.9 1 0 1.5.8 1.5 1.7 0 1-.7 2.6-1 4-.3 1.2.6 2.2 1.8 2.2 2.1 0 3.8-2.2 3.8-5.5 0-2.9-2.1-4.9-5-4.9-3.4 0-5.4 2.6-5.4 5.2 0 1 .4 2.1.9 2.7.1.1.1.2.1.4l-.3 1.4c-.1.2-.2.3-.4.2-1.5-.7-2.4-2.9-2.4-4.6 0-3.8 2.7-7.2 7.9-7.2 4.1 0 7.3 2.9 7.3 6.9 0 4.1-2.6 7.5-6.2 7.5-1.2 0-2.4-.6-2.8-1.4l-.7 2.9c-.3 1-1 2.3-1.5 3.1A12 12 0 1 0 12 0z"/></svg>',
+    "quote": '<svg viewBox="0 0 48 36" aria-hidden="true" fill="currentColor"><path d="M0 36V22.3C0 9.9 6.4 2.5 19.2 0l1.9 4.3C14 6.2 10.4 10.1 10.1 16h9.1v20H0zm26.8 0V22.3C26.8 9.9 33.2 2.5 46 0l2 4.3c-7.1 1.9-10.8 5.8-11.1 11.7H46v20H26.8z"/></svg>',
+    # service icons (line style)
+    "plans": '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36"/><path d="M6 22h14v20M20 6v10M30 22h12M30 22v8"/><circle cx="13" cy="14" r="2"/><circle cx="36" cy="14" r="2"/><circle cx="36" cy="36" r="2"/></svg>',
+    "calc": '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l-12 16h24z"/><path d="M14 30l-4 12M24 30v12M34 30l4 12"/></svg>',
+    "design": '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="20" r="9"/><path d="M19 32h10M20 36h8M24 4v4M8 20H4M44 20h-4M12.7 8.7l2.8 2.8M35.3 8.7l-2.8 2.8"/></svg>',
+    "consult": '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10h36v22H20l-8 7v-7H6z"/><path d="M14 18h20M14 24h12"/></svg>',
+    "supply": '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 15l18-9 18 9-18 9z"/><path d="M6 15v18l18 9 18-9V15M24 24v18"/></svg>',
+    "controls": '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="4" width="28" height="40" rx="3"/><circle cx="24" cy="18" r="6"/><path d="M17 32h14M17 37h14"/></svg>',
+    "install": '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 6l-6 10 10 10 10-6M22 16L6 32l10 10 16-16"/></svg>',
+    "care": '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z"/><path d="M17 24l5 5 9-10"/></svg>',
+}
+
+SIZES = (480, 800, 1200, 1600, 2200)
+
+
+def unsplash(photo_id, w, q=72):
+    return f"https://images.unsplash.com/photo-{photo_id}?auto=format&fit=crop&w={w}&q={q}"
+
+
+def render_img(spec):
+    """[[img ID | alt | sizes | flags]]  flags: eager, lazyslide, class=..."""
+    parts = [p.strip() for p in spec.split("|")]
+    pid = parts[0]
+    alt = parts[1] if len(parts) > 1 else ""
+    sizes = parts[2] if len(parts) > 2 and parts[2] else "100vw"
+    flags = parts[3] if len(parts) > 3 else ""
+    if pid.startswith("/"):  # local image
+        src, srcset = pid, ""
+    else:
+        src = unsplash(pid, 1600)
+        srcset = ", ".join(f"{unsplash(pid, w)} {w}w" for w in SIZES)
+    a = html.escape(alt, quote=True)
+    if "lazyslide" in flags:  # hero slides after the first, loaded by JS
+        return f'<img data-src="{src}" data-srcset="{srcset}" sizes="{sizes}" alt="{a}" decoding="async">'
+    loading = 'loading="eager" fetchpriority="high"' if "eager" in flags else 'loading="lazy"'
+    ss = f' srcset="{srcset}" sizes="{sizes}"' if srcset else ""
+    return f'<img src="{src}"{ss} alt="{a}" {loading} decoding="async">'
+
+
+def file_hash(rel):
+    return hashlib.md5((ROOT / rel).read_bytes()).hexdigest()[:10]
+
+
+def page_url(slug):
+    return SITE["url"] + ("/" if not slug else f"/{slug}/")
+
+
+def org_schema():
+    s = SITE
+    return {
+        "@context": "https://schema.org",
+        "@type": ["LocalBusiness", "HomeAndConstructionBusiness"],
+        "@id": s["url"] + "/#business",
+        "name": s["name"],
+        "alternateName": s["short"],
+        "description": "Lighting design and consultancy studio in Dubai: lighting design, consultancy, smart controls, installation supervision and aftercare, with supply of premium architectural and decorative lighting across the UAE and GCC.",
+        "url": s["url"] + "/",
+        "logo": s["url"] + "/assets/img/logo-512.png",
+        "image": s["url"] + s["og_default"],
+        "telephone": s["phone"],
+        "email": s["email"],
+        "priceRange": "$$$",
+        "address": {
+            "@type": "PostalAddress",
+            **({"streetAddress": s["street"]} if s["street"] else {}),
+            "addressLocality": s["city"],
+            "addressRegion": s["region"],
+            "addressCountry": s["country"],
+        },
+        "geo": {"@type": "GeoCoordinates", "latitude": s["geo"][0], "longitude": s["geo"][1]},
+        "openingHours": s["hours"],
+        "contactPoint": {
+            "@type": "ContactPoint",
+            "telephone": s["phone"],
+            "email": s["email"],
+            "contactType": "customer support",
+            "areaServed": "AE",
+            "availableLanguage": ["English"],
+            "hoursAvailable": {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+                "opens": "00:00", "closes": "23:59",
+            },
+        },
+        "areaServed": [{"@type": "Place", "name": a} for a in s["areas"]],
+        **({"sameAs": socials} if (socials := [u for u in (s["instagram"], s["linkedin"], s["pinterest"]) if u]) else {}),
+        "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "Lighting design & supply",
+            "itemListElement": [
+                {"@type": "Offer", "itemOffered": {"@type": "Service", "name": n}}
+                for n in ("Lighting design", "Lighting consultancy", "Decorative lighting supply", "Architectural lighting supply",
+                          "Outdoor & landscape lighting", "Lighting control systems", "Installation supervision & commissioning", "Lighting maintenance")
+            ],
+        },
+        "knowsAbout": ["Lighting design", "Architectural lighting", "Decorative lighting", "Lighting controls", "LED lighting", "Facade lighting", "Landscape lighting"],
+    }
+
+
+def website_schema():
+    return {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": SITE["url"] + "/#website",
+        "url": SITE["url"] + "/",
+        "name": SITE["name"],
+        "publisher": {"@id": SITE["url"] + "/#business"},
+        "inLanguage": "en",
+    }
+
+
+def breadcrumb_schema(slug, crumb):
+    items = [{"@type": "ListItem", "position": 1, "name": "Home", "item": page_url("")}]
+    if slug:
+        items.append({"@type": "ListItem", "position": 2, "name": crumb, "item": page_url(slug)})
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
+
+
+def head(meta, css_v, js_v):
+    slug = meta.get("slug", "")
+    title = meta["title"]
+    desc = meta["description"]
+    canonical = page_url(slug) if not meta.get("noindex") else ""
+    og = meta.get("og_image")
+    og_url = unsplash(og, 1200).replace("&w=1200", "&w=1200&h=630") if og else SITE["url"] + SITE["og_default"]
+    schemas = []
+    if slug == "":
+        schemas += [org_schema(), website_schema()]
+    elif not meta.get("noindex"):
+        schemas.append(breadcrumb_schema(slug, meta.get("crumb", title)))
+    schemas += meta.get("schema", [])
+    ld = "\n".join(
+        f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False, separators=(",", ":"))}</script>'
+        for s in schemas
+    )
+    robots = "noindex, follow" if meta.get("noindex") else "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    e = lambda v: html.escape(v, quote=True)
+    canon_tag = f'<link rel="canonical" href="{canonical}">\n' if canonical else ""
+    return f"""<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<meta name="robots" content="{robots}">
+{canon_tag}<meta name="theme-color" content="#151412">
+<meta name="color-scheme" content="light only">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{e(SITE['name'])}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{canonical or SITE['url']}">
+<meta property="og:image" content="{e(og_url)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_AE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{e(og_url)}">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="preload" href="/assets/img/logo-mark.svg" as="image" type="image/svg+xml" crossorigin>
+<link rel="stylesheet" href="/assets/css/style.css?v={css_v}">
+<script>
+(function(d){{d.className+=' js';setTimeout(function(){{if(!window.__lumesova){{d.className=d.className.replace(/\\bjs\\b/,'')+' is-loaded';}}}},3500);}})(document.documentElement);
+</script>
+<script src="/assets/js/main.js?v={js_v}" defer></script>
+{ld}
+</head>"""
+
+
+def header(meta):
+    slug = meta.get("slug", "")
+    light = meta.get("header") == "light"
+    cur = ' aria-current="page"'
+    links = "\n".join(
+        f'<li><a class="nav__link" href="/{s}/"{cur if s == slug else ""}>{label}</a></li>'
+        for s, label, _ in NAV if s != "contact"
+    )
+    mobile = "\n".join(
+        f'<li><a href="/{s}/"{cur if s == slug else ""}>{label}<small>{sub}</small></a></li>'
+        for s, label, sub in NAV
+    )
+    preloader = ""
+    if meta.get("preloader"):
+        preloader = '<div class="preloader" aria-hidden="true"><div class="preloader__mark"><span class="logo-mark"></span></div></div>\n'
+    return f"""<body>
+{preloader}<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header{' site-header--light' if light else ''}">
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label="{SITE['name']} home">
+      <span class="logo-mark" aria-hidden="true"></span><span class="logo-word" aria-hidden="true"></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <ul class="nav__list">
+{links}
+      </ul>
+    </nav>
+    <a class="btn btn--light header-cta" href="/contact/?interest=Lighting%20design">Book a consultation</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
+  </div>
+</header>
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <nav aria-label="Mobile">
+    <ul class="mobile-menu__list">
+<li><a href="/">Home<small>Start</small></a></li>
+{mobile}
+    </ul>
+  </nav>
+  <div class="mobile-menu__foot">
+    <a href="tel:{SITE['phone'].replace(' ', '')}">{SITE['phone']}</a>
+    <a href="mailto:{SITE['email']}">{SITE['email']}</a>
+    <span>{SITE['city']}, {SITE['country_name']}</span>
+    <span class="footer-support"><span class="live-dot" aria-hidden="true"></span>Support {SITE['support_human']}</span>
+  </div>
+</div>
+"""
+
+
+def footer():
+    s = SITE
+    products = [("Decorative lighting", "decorative"), ("Architectural lighting", "architectural"), ("Outdoor & landscape", "outdoor"), ("Lighting controls", "controls")]
+    plinks = "\n".join(f'<li><a href="/products/#{a}">{n}</a></li>' for n, a in products)
+    socials = "".join(
+        f'<a href="{s[k]}" target="_blank" rel="noopener" aria-label="{label}">{ICONS[k]}</a>'
+        for k, label in (("instagram", "Instagram"), ("linkedin", "LinkedIn"), ("pinterest", "Pinterest")) if s[k]
+    )
+    return f"""<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div>
+        <a href="/" aria-label="{s['name']} home"><span class="logo-full footer-logo" aria-hidden="true"></span></a>
+        <p class="footer-tagline">{s['tagline']}</p>
+        <p class="footer-tag">A lighting design and consultancy studio for hospitality, residential, retail and architectural projects across the UAE and GCC, with premium fixtures supplied end to end.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h2>Studio</h2>
+          <ul>
+            <li><a href="/services/">Services</a></li>
+            <li><a href="/projects/">Inspiration</a></li>
+            <li><a href="/about/">About the studio</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Supply</h2>
+          <ul>
+{plinks}
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Visit</h2>
+          <ul>
+            <li>{address_html()}</li>
+            <li><a href="tel:{s['phone'].replace(' ', '')}">{s['phone']}</a></li>
+            <li><a href="mailto:{s['email']}">{s['email']}</a></li>
+            <li>Studio: {s['hours_human']}</li>
+            <li class="footer-support"><span class="live-dot" aria-hidden="true"></span>Support: {s['support_human']}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026-<span data-year-end>{max(2027, datetime.date.today().year)}</span> {s['name']}. All rights reserved.</p>
+      {f'<div class="socials">{socials}</div>' if socials else ''}
+    </div>
+  </div>
+</footer>
+<a class="wa-float" href="https://wa.me/{s['whatsapp']}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp, 24/7 support">{ICONS['whatsapp']}<span class="wa-float__label" aria-hidden="true">24/7</span></a>
+</body>
+</html>
+"""
+
+
+def address_html(sep="<br>"):
+    s = SITE
+    return (s["street"] + sep if s["street"] else "") + f"{s['city']}, {s['country_name']}"
+
+
+def substitute(body):
+    s = SITE
+    repl = {
+        "{{PHONE}}": s["phone"],
+        "{{PHONE_LINK}}": "tel:" + s["phone"].replace(" ", ""),
+        "{{EMAIL}}": s["email"],
+        "{{WA}}": s["whatsapp"],
+        "{{ADDRESS}}": address_html(", "),
+        "{{CITY}}": s["city"],
+        "{{COUNTRY}}": s["country_name"],
+        "{{HOURS}}": s["hours_human"],
+        "{{MAP_QUERY}}": html.escape(s["map_query"].replace(" ", "+")),
+        "{{YEAR}}": str(datetime.date.today().year),
+    }
+    for k, v in repl.items():
+        body = body.replace(k, v)
+    body = re.sub(r"\[\[icon:(\w+)\]\]", lambda m: ICONS[m.group(1)], body)
+    body = re.sub(r"\[\[img ([^\]]+)\]\]", lambda m: render_img(m.group(1)), body)
+    return body
+
+
+def build():
+    css_v, js_v = file_hash("assets/css/style.css"), file_hash("assets/js/main.js")
+    today = datetime.date.today().isoformat()
+    sitemap = []
+    for src in sorted(PAGES.glob("*.html")):
+        raw = src.read_text(encoding="utf-8")
+        m = re.match(r"\s*<!--META\s*(\{.*?\})\s*-->\s*", raw, re.S)
+        if not m:
+            raise SystemExit(f"{src.name}: missing <!--META {{...}} --> header")
+        meta = json.loads(m.group(1))
+        body = substitute(raw[m.end():])
+        out_html = head(meta, css_v, js_v) + "\n" + header(meta) + body + "\n" + footer()
+        slug = meta.get("slug", "")
+        if src.stem == "404":
+            out = ROOT / "404.html"
+        elif slug == "":
+            out = ROOT / "index.html"
+        else:
+            out = ROOT / slug / "index.html"
+            out.parent.mkdir(exist_ok=True)
+        out.write_text(out_html, encoding="utf-8", newline="\n")
+        if not meta.get("noindex"):
+            sitemap.append((page_url(slug), meta.get("priority", "0.8"), meta.get("changefreq", "monthly")))
+        print("built", out.relative_to(ROOT))
+
+    xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for loc, pr, cf in sorted(sitemap, key=lambda x: -float(x[1])):
+        xml.append(f"  <url><loc>{loc}</loc><lastmod>{today}</lastmod><changefreq>{cf}</changefreq><priority>{pr}</priority></url>")
+    xml.append("</urlset>")
+    (ROOT / "sitemap.xml").write_text("\n".join(xml) + "\n", encoding="utf-8", newline="\n")
+    (ROOT / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\nDisallow: /tools/\n\nSitemap: {SITE['url']}/sitemap.xml\n", encoding="utf-8", newline="\n")
+    manifest = {
+        "name": SITE["name"], "short_name": SITE["short"], "start_url": "/", "display": "standalone",
+        "background_color": "#151412", "theme_color": "#151412",
+        "icons": [{"src": "/assets/img/logo-192.png", "sizes": "192x192", "type": "image/png"},
+                  {"src": "/assets/img/logo-512.png", "sizes": "512x512", "type": "image/png"},
+                  {"src": "/assets/img/logo-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+    }
+    (ROOT / "site.webmanifest").write_text(json.dumps(manifest, indent=2), encoding="utf-8", newline="\n")
+    print("built sitemap.xml, robots.txt, site.webmanifest")
+
+
+if __name__ == "__main__":
+    build()

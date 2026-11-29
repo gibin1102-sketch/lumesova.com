@@ -1,0 +1,352 @@
+/* Lumesova Lighting Studio, site behaviour. Vanilla JS, no dependencies.
+   Every feature degrades gracefully: content is fully visible without JS. */
+(function () {
+  "use strict";
+
+  var doc = document.documentElement;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var finePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  function $(sel, ctx) { return (ctx || document).querySelector(sel); }
+  function $$(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+  function store(key, val) {
+    try {
+      if (val === undefined) return window.sessionStorage.getItem(key);
+      window.sessionStorage.setItem(key, val);
+    } catch (e) { return null; }
+  }
+
+  /* ---- iOS < 15.4 viewport height fallback (no svh support) ---- */
+  function setVh() { doc.style.setProperty("--vh", window.innerHeight * 0.01 + "px"); }
+  setVh();
+
+  /* ---- Preloader: shown once per session, never blocks longer than ~1.6s ---- */
+  var preloader = $(".preloader");
+  function finishLoading() {
+    if (doc.classList.contains("is-loaded")) return;
+    doc.classList.add("is-loaded");
+    startHero();
+  }
+  if (preloader) {
+    if (store("lumesova-intro") || reduceMotion) {
+      preloader.classList.add("is-skipped");
+      finishLoading();
+    } else {
+      store("lumesova-intro", "1");
+      var minTime = new Promise(function (r) { setTimeout(r, 1100); });
+      var loaded = new Promise(function (r) {
+        if (document.readyState === "complete") r();
+        else window.addEventListener("load", r);
+        setTimeout(r, 1700);
+      });
+      Promise.all([minTime, loaded]).then(finishLoading);
+    }
+  } else {
+    finishLoading();
+  }
+
+  /* ---- Header: solid on scroll, hide on scroll-down, reveal on scroll-up ---- */
+  var header = $(".site-header");
+  var lastY = window.pageYOffset;
+  var ticking = false;
+  function onScroll() {
+    var y = window.pageYOffset;
+    if (header && !header.classList.contains("site-header--light")) {
+      header.classList.toggle("is-solid", y > 40);
+    }
+    if (header && !doc.classList.contains("menu-open")) {
+      var goingDown = y > lastY && y > 400;
+      header.classList.toggle("is-hidden", goingDown);
+    }
+    lastY = y;
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { window.requestAnimationFrame(onScroll); ticking = true; }
+  }, { passive: true });
+  onScroll();
+
+  /* ---- Mobile menu ---- */
+  var toggle = $(".menu-toggle");
+  var menu = $("#mobile-menu");
+  var scrollPos = 0;
+  function setMenu(open) {
+    if (!toggle || !menu) return;
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    menu.setAttribute("aria-hidden", open ? "false" : "true");
+    if (open) {
+      scrollPos = window.pageYOffset;
+      // iOS Safari < 16 ignores overflow:hidden on body, pin the body instead.
+      document.body.style.cssText = "position:fixed;top:-" + scrollPos + "px;left:0;right:0;width:100%";
+      doc.classList.add("menu-open");
+      header && header.classList.remove("is-hidden");
+      var first = $("a", menu);
+      first && setTimeout(function () { first.focus({ preventScroll: true }); }, 300);
+    } else if (doc.classList.contains("menu-open")) {
+      doc.classList.remove("menu-open");
+      document.body.style.cssText = "";
+      var prev = doc.style.scrollBehavior;
+      doc.style.scrollBehavior = "auto"; // jump back instantly, not smooth-scroll
+      window.scrollTo(0, scrollPos);
+      doc.style.scrollBehavior = prev;
+    }
+    if ("inert" in HTMLElement.prototype) {
+      $$("main, .site-footer, .wa-float").forEach(function (el) { el.inert = open; });
+    }
+  }
+  if (toggle) {
+    toggle.addEventListener("click", function () { setMenu(!doc.classList.contains("menu-open")); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && doc.classList.contains("menu-open")) { setMenu(false); toggle.focus(); }
+    });
+    $$("a", menu).forEach(function (a) { a.addEventListener("click", function () { setMenu(false); }); });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth >= 1080 && doc.classList.contains("menu-open")) setMenu(false);
+    });
+  }
+  /* ---- Links like /products/#outdoor: land exactly on that section after the page loads ---- */
+  function jumpToHash() {
+    if (!location.hash || location.hash.length < 2) return;
+    var target;
+    try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { return; }
+    if (!target) return;
+    var prev = doc.style.scrollBehavior;
+    doc.style.scrollBehavior = "auto";
+    target.scrollIntoView({ block: "start" });
+    doc.style.scrollBehavior = prev;
+  }
+  jumpToHash();
+  window.addEventListener("load", jumpToHash); // again once fonts/images have settled the layout
+
+  // Same-page links (e.g. the category buttons): scroll reliably in every browser,
+  // smooth where supported, instant on older Safari or with reduced motion.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="#"]');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    var url;
+    try { url = new URL(a.href, location.href); } catch (err) { return; }
+    if (url.pathname !== location.pathname || url.search !== location.search || !url.hash) return;
+    var target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    if (!target) return;
+    e.preventDefault();
+    var startY = window.pageYOffset;
+    try { target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); }
+    catch (err) { target.scrollIntoView(true); }
+    // Safety net: if smooth scrolling did not move the page, jump straight there.
+    setTimeout(function () {
+      var top = target.getBoundingClientRect().top;
+      if (window.pageYOffset === startY && Math.abs(top) > 120) {
+        var prev = doc.style.scrollBehavior;
+        doc.style.scrollBehavior = "auto";
+        target.scrollIntoView(true);
+        doc.style.scrollBehavior = prev;
+      }
+    }, 700);
+    if (history.pushState) history.pushState(null, "", url.hash);
+  });
+
+  // Only re-measure on rotation, so the hero doesn't jump when the iOS toolbar collapses.
+  window.addEventListener("orientationchange", function () { setTimeout(setVh, 250); });
+
+  /* ---- Hero slideshow ---- */
+  var heroStarted = false;
+  function startHero() {
+    if (heroStarted) return;
+    heroStarted = true;
+    var hero = $(".hero");
+    if (!hero) return;
+    var slides = $$(".hero__slide", hero);
+    var dots = $$(".hero__dot", hero);
+    var caption = $(".hero__caption", hero);
+    if (slides.length < 2) return;
+    var ms = 6500, i = 0, timer = null;
+    hero.style.setProperty("--slide-ms", ms + "ms");
+
+    function loadSlide(s) {
+      var img = $("img[data-src]", s);
+      if (img) {
+        if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+        img.src = img.dataset.src;
+        img.removeAttribute("data-src");
+      }
+    }
+    function go(n) {
+      slides[i].classList.remove("is-active");
+      dots[i] && dots[i].classList.remove("is-active");
+      dots[i] && dots[i].removeAttribute("aria-current");
+      i = (n + slides.length) % slides.length;
+      loadSlide(slides[i]);
+      loadSlide(slides[(i + 1) % slides.length]);
+      slides[i].classList.add("is-active");
+      if (dots[i]) {
+        dots[i].classList.remove("is-active");
+        void dots[i].offsetWidth; // restart progress animation
+        dots[i].classList.add("is-active");
+        dots[i].setAttribute("aria-current", "true");
+      }
+      if (caption) {
+        caption.style.opacity = 0;
+        setTimeout(function () { caption.textContent = slides[i].getAttribute("data-caption") || ""; caption.style.opacity = 1; }, 300);
+      }
+    }
+    function play() { stop(); if (!reduceMotion) timer = setInterval(function () { go(i + 1); }, ms); }
+    function stop() { if (timer) clearInterval(timer); timer = null; }
+
+    loadSlide(slides[1]);
+    dots[0] && dots[0].classList.add("is-active");
+    dots.forEach(function (d, n) { d.addEventListener("click", function () { go(n); play(); }); });
+    document.addEventListener("visibilitychange", function () { document.hidden ? stop() : play(); });
+
+    // Touch swipe
+    var x0 = null;
+    hero.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    hero.addEventListener("touchend", function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) { go(i + (dx < 0 ? 1 : -1)); play(); }
+      x0 = null;
+    }, { passive: true });
+    play();
+  }
+
+  /* ---- Reveal on scroll ---- */
+  var revealEls = $$("[data-reveal]");
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    revealEls.forEach(function (el) { io.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add("is-in"); });
+  }
+  // Safety net: never leave content hidden.
+  setTimeout(function () {
+    revealEls.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add("is-in");
+    });
+  }, 2500);
+
+  /* ---- Animated counters ---- */
+  var counters = $$("[data-count]");
+  function runCounter(el) {
+    var end = parseFloat(el.getAttribute("data-count"));
+    if (reduceMotion) { el.textContent = end; return; }
+    var t0 = null, dur = 1800;
+    function step(t) {
+      if (!t0) t0 = t;
+      var p = Math.min((t - t0) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 4);
+      el.textContent = Math.round(end * eased);
+      if (p < 1) window.requestAnimationFrame(step);
+    }
+    window.requestAnimationFrame(step);
+  }
+  if ("IntersectionObserver" in window) {
+    var co = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { runCounter(en.target); co.unobserve(en.target); }
+      });
+    }, { threshold: 0.5 });
+    counters.forEach(function (c) { co.observe(c); });
+  }
+
+  /* ---- Pointer light (desktop only): a soft glow that follows the cursor ---- */
+  if (finePointer && !reduceMotion) {
+    $$("[data-glow]").forEach(function (el) {
+      el.addEventListener("pointermove", function (e) {
+        var r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        el.style.setProperty("--my", (e.clientY - r.top) + "px");
+      });
+    });
+  }
+
+  /* ---- Project filter ---- */
+  var filters = $$(".filter");
+  if (filters.length) {
+    var tiles = $$(".tile");
+    filters.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var f = btn.getAttribute("data-filter");
+        filters.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+        tiles.forEach(function (t) {
+          var show = f === "all" || (t.getAttribute("data-sector") || "").split(" ").indexOf(f) > -1;
+          t.hidden = !show;
+          if (show) t.classList.add("is-in");
+        });
+        var live = $("#filter-status");
+        if (live) live.textContent = tiles.filter(function (t) { return !t.hidden; }).length + " projects shown";
+      });
+    });
+  }
+
+  /* ---- Enquiry form: validates, then hands off to WhatsApp or email ---- */
+  var form = $("#enquiry-form");
+  if (form) {
+    form.setAttribute("novalidate", "");
+    var status = $(".form__status", form);
+    var lastVia = "whatsapp"; // e.submitter is missing on older Safari, so remember the clicked button
+    $$("button[type=submit]", form).forEach(function (b) {
+      b.addEventListener("click", function () { lastVia = b.value || "whatsapp"; });
+    });
+    function validate() {
+      var ok = true;
+      $$("[required]", form).forEach(function (input) {
+        var field = input.closest(".field");
+        var valid = input.checkValidity() && String(input.value).trim() !== "";
+        field && field.classList.toggle("field--invalid", !valid);
+        input.setAttribute("aria-invalid", valid ? "false" : "true");
+        if (!valid && ok) { input.focus(); ok = false; }
+      });
+      return ok;
+    }
+    function compose() {
+      var d = new FormData(form);
+      var lines = [
+        "New enquiry: Lumesova Lighting Studio",
+        "Name: " + (d.get("name") || ""),
+        "Email: " + (d.get("email") || ""),
+        "Phone: " + (d.get("phone") || ""),
+        "Interested in: " + (d.get("interest") || ""),
+        "Project type: " + (d.get("project") || ""),
+        "Project stage: " + (d.get("stage") || ""),
+        "Size: " + (d.get("size") || ""),
+        "",
+        String(d.get("message") || "")
+      ];
+      return lines.join("\n");
+    }
+    $$("[required]", form).forEach(function (input) {
+      input.addEventListener("input", function () {
+        var field = input.closest(".field");
+        if (field && field.classList.contains("field--invalid") && input.checkValidity()) field.classList.remove("field--invalid");
+      });
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if ($(".hp input", form) && $(".hp input", form).value) return; // bot trap
+      if (!validate()) { status.textContent = "Please complete the highlighted fields."; return; }
+      var via = (e.submitter && e.submitter.value) || lastVia;
+      var text = compose();
+      if (via === "email") {
+        var to = form.getAttribute("data-email");
+        window.location.href = "mailto:" + to + "?subject=" + encodeURIComponent("Project enquiry: Lumesova") + "&body=" + encodeURIComponent(text);
+      } else {
+        var num = form.getAttribute("data-whatsapp");
+        window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(text), "_blank", "noopener");
+      }
+      status.textContent = "Thank you. Your message is ready to send. We usually reply within one business day.";
+    });
+  }
+
+  /* ---- Current year ---- */
+  // Copyright shows 2026-2027, and the end year moves forward by itself after 2027.
+  $$("[data-year-end]").forEach(function (el) { el.textContent = Math.max(2027, new Date().getFullYear()); });
+
+  // Last line on purpose: tells the inline failsafe in <head> the whole script ran without errors.
+  window.__lumesova = true;
+})();
