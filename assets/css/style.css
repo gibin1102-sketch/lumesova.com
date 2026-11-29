@@ -915,3 +915,16 @@ h1, h2, h3, h4, .statement { color: var(--heading); }
   .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; }
   .footer-cols .footer-col:last-child { grid-column: 1 / -1; }
 }
+
+/* ---------- FAQ layout: intro on the left (sticky on desktop), accordion on the right ---------- */
+.faq-layout { display: grid; gap: 2.5rem; }
+.faq-intro .lead { max-width: 24rem; }
+.faq-intro__actions { margin-top: 2rem; }
+@media (min-width: 900px) {
+  .faq-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 5rem; align-items: start; }
+  .faq-intro { position: -webkit-sticky; position: sticky; top: calc(var(--header-h) + 2rem); }
+}
+.faq summary { padding-block: 1.25rem; font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.5rem); }
+.faq details p { padding-bottom: 1.4rem; padding-right: 2.5rem; font-size: 0.95rem; line-height: 1.75; }
+.faq summary::after { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; font-size: 1.1rem; line-height: 1; }
+.faq details[open] summary { color: var(--brass); }

@@ -377,6 +377,17 @@
     item.querySelectorAll(".mega a").forEach(function (a) { a.addEventListener("click", function () { set(false); }); });
   });
 
+  /* ---- FAQ: one answer open at a time (also in browsers without <details name>) ---- */
+  $$(".faq").forEach(function (faq) {
+    var items = faq.querySelectorAll("details");
+    items.forEach(function (d) {
+      d.addEventListener("toggle", function () {
+        if (!d.open) return;
+        items.forEach(function (o) { if (o !== d && o.open) o.open = false; });
+      });
+    });
+  });
+
   // Last line on purpose: tells the inline failsafe in <head> the whole script ran without errors.
   window.__lumesova = true;
 })();
