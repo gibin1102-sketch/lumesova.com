@@ -840,3 +840,10 @@ h1, h2, h3, h4, .statement { color: var(--heading); }
 
 .notfound em { color: var(--amber); }
 .service p { max-width: 34rem; }
+
+/* WhatsApp button: official WhatsApp green, compact */
+.wa-float { width: 48px; height: 48px; background: #25d366; color: #fff; box-shadow: 0 6px 18px rgba(8, 14, 30, 0.28); }
+.wa-float svg { width: 24px; height: 24px; }
+.wa-float__label { top: -5px; right: -7px; padding: 1px 5px; font-size: 9px; background: var(--ink); color: #fff; box-shadow: 0 0 0 1.5px #fff; }
+@media (hover: hover) and (pointer: fine) { .wa-float:hover { background: #1ebe5d; } }
+@media (max-width: 640px) { .wa-float { width: 46px; height: 46px; } .wa-float svg { width: 22px; height: 22px; } }
