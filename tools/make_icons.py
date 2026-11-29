@@ -7,8 +7,8 @@ import pymupdf
 
 IMG = Path(__file__).resolve().parent.parent / "assets" / "img"
 ROOT = IMG.parent.parent
-INK = (0x14 / 255, 0x21 / 255, 0x3D / 255)   # Midnight Navy
-PLASTER = (0xFA / 255, 0xF6 / 255, 0xEE / 255)   # Warm Ivory
+INK = (0x15 / 255, 0x14 / 255, 0x12 / 255)   # warm black
+PLASTER = (0xEF / 255, 0xE9 / 255, 0xDF / 255)
 
 # Plain-named mask sources used by the CSS (colour does not matter for masks)
 for n in ("mark", "word", "full"):
@@ -76,7 +76,7 @@ path_d = mark.split(' d="')[1].split('"')[0]
 side = max(w, h) * 1.1   # mark fills the tab icon (was 1.3 = lots of empty border)
 cx, cy = x + w / 2, y + h / 2
 fav = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{cx - side/2:.1f} {cy - side/2:.1f} {side:.1f} {side:.1f}">'
-       f'<rect x="{cx - side/2:.1f}" y="{cy - side/2:.1f}" width="{side:.1f}" height="{side:.1f}" rx="{side*0.2:.1f}" fill="#14213d"/>'
+       f'<rect x="{cx - side/2:.1f}" y="{cy - side/2:.1f}" width="{side:.1f}" height="{side:.1f}" rx="{side*0.2:.1f}" fill="#151412"/>'
        f'<path fill="{GOLD}" stroke="{GOLD}" stroke-width="9" stroke-linejoin="round" d="{path_d}"/></svg>')
 (IMG / "favicon.svg").write_text(fav)
 (IMG / "_mark-bold.svg").unlink()

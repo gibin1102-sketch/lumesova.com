@@ -207,7 +207,7 @@ def head(meta, css_v, js_v):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="robots" content="{robots}">
-{canon_tag}<meta name="theme-color" content="#14213d">
+{canon_tag}<meta name="theme-color" content="#151412">
 <meta name="color-scheme" content="light only">
 <meta name="format-detection" content="telephone=no">
 <meta name="msvalidate.01" content="FDE87E86DDB63864BD9F72E710543EC4">
@@ -431,7 +431,7 @@ def build():
         f"User-agent: *\nAllow: /\nDisallow: /tools/\n\nSitemap: {SITE['url']}/sitemap.xml\n", encoding="utf-8", newline="\n")
     manifest = {
         "name": SITE["name"], "short_name": SITE["short"], "start_url": "/", "display": "standalone",
-        "background_color": "#14213d", "theme_color": "#14213d",
+        "background_color": "#151412", "theme_color": "#151412",
         "icons": [{"src": "/assets/img/logo-192.png", "sizes": "192x192", "type": "image/png"},
                   {"src": "/assets/img/logo-512.png", "sizes": "512x512", "type": "image/png"},
                   {"src": "/assets/img/logo-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
