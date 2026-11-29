@@ -139,11 +139,6 @@ def org_schema():
             "contactType": "customer support",
             "areaServed": "AE",
             "availableLanguage": ["English"],
-            "hoursAvailable": {
-                "@type": "OpeningHoursSpecification",
-                "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-                "opens": "00:00", "closes": "23:59",
-            },
         },
         "areaServed": [{"@type": "Place", "name": a} for a in s["areas"]],
         **({"sameAs": socials} if (socials := [u for u in (s["instagram"], s["linkedin"], s["pinterest"]) if u]) else {}),
@@ -309,7 +304,6 @@ def header(meta):
     <a href="tel:{SITE['phone'].replace(' ', '')}">{SITE['phone']}</a>
     <a href="mailto:{SITE['email']}">{SITE['email']}</a>
     <span>{SITE['city']}, {SITE['country_name']}</span>
-    <span class="footer-support"><span class="live-dot" aria-hidden="true"></span>Support {SITE['support_human']}</span>
   </div>
 </div>
 """
