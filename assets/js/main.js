@@ -322,18 +322,12 @@
     }
     function compose() {
       var d = new FormData(form);
-      var lines = [
-        "New enquiry: Lumesova Lighting Studio",
-        "Name: " + (d.get("name") || ""),
-        "Email: " + (d.get("email") || ""),
-        "Phone: " + (d.get("phone") || ""),
-        "Interested in: " + (d.get("interest") || ""),
-        "Project type: " + (d.get("project") || ""),
-        "Project stage: " + (d.get("stage") || ""),
-        "Size: " + (d.get("size") || ""),
-        "",
-        String(d.get("message") || "")
-      ];
+      var lines = ["Hello Lumesova, I'm " + (d.get("name") || "") + "."];
+      if (d.get("interest")) lines.push("I'm interested in: " + d.get("interest"));
+      if (d.get("project")) lines.push("Space: " + d.get("project"));
+      if (String(d.get("message") || "").trim()) lines.push("", String(d.get("message")).trim());
+      lines.push("", "Phone: " + (d.get("phone") || ""));
+      if (d.get("email")) lines.push("Email: " + d.get("email"));
       return lines.join("\n");
     }
     $$("[required]", form).forEach(function (input) {
@@ -345,7 +339,7 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if ($(".hp input", form) && $(".hp input", form).value) return; // bot trap
-      if (!validate()) { status.textContent = "Please complete the highlighted fields."; return; }
+      if (!validate()) { status.textContent = "Just your name and a phone number, please."; return; }
       var via = (e.submitter && e.submitter.value) || lastVia;
       var text = compose();
       if (via === "email") {
@@ -355,7 +349,7 @@
         var num = form.getAttribute("data-whatsapp");
         window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(text), "_blank", "noopener");
       }
-      status.textContent = "Thank you. Your message is ready to send. We usually reply within one business day.";
+      status.textContent = via === "email" ? "Your email is ready to send. Thank you!" : "WhatsApp is opening with your message. Just press send. Thank you!";
     });
   }
 

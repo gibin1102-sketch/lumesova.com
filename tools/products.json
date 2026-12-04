@@ -1,0 +1,90 @@
+{
+  "_help": "Product data for the collection and category pages. Add products to the 'products' list (see the example in '_example_product'). Run .\\tools\\publish.ps1 to rebuild. A category page with no products shows an 'ask us for the catalogue' panel and is kept out of Google until products are added.",
+  "_example_product": {
+    "collection": "brand",
+    "category": "decorative",
+    "name": "Product name",
+    "brand": "Manufacturer",
+    "code": "Model or code",
+    "description": "One or two sentences about the product.",
+    "specs": { "Wattage": "12 W", "Colour temperature": "2700K / 3000K", "CRI": "90+", "Beam": "36°", "IP rating": "IP20", "Finish": "Brushed brass" },
+    "image": "/assets/img/products/product-file.jpg",
+    "datasheet": "/assets/docs/product-datasheet.pdf",
+    "price": ""
+  },
+  "collections": [
+    {
+      "key": "brand",
+      "name": "Brand collection",
+      "tagline": "Established brands",
+      "title_em": "specified with care.",
+      "title_lead": "Established brands,",
+      "intro": "Premium fixtures from established international manufacturers, chosen for light quality, reliable optics and proper after-sales support. Ideal where the lighting is a feature of the space.",
+      "image": "1775866914966-5bd2194c464f",
+      "image_alt": "Hotel lobby with a grand chandelier and warm layered lighting"
+    },
+    {
+      "key": "essentials",
+      "name": "Essentials collection",
+      "tagline": "Everyday lighting, well chosen",
+      "title_em": "well chosen.",
+      "title_lead": "Everyday lighting,",
+      "intro": "Dependable, good value fixtures for the spaces that simply need to work well: corridors, back of house, apartments and refurbishments. Selected by our designers, so value never means poor light.",
+      "image": "1680416124510-5eae1beca412",
+      "image_alt": "Open-plan apartment with layered cove, kitchen and accent lighting"
+    }
+  ],
+  "categories": [
+    {
+      "key": "decorative", "slug": "decorative-lighting", "name": "Decorative lighting",
+      "summary": { "brand": "Chandeliers, pendants, wall lights", "essentials": "Pendants, wall and ceiling lights" },
+      "intro": {
+        "brand": "Statement chandeliers, pendants and wall lights from established makers, selected or custom-made to suit the interior and the scale of each space.",
+        "essentials": "Well-made pendants, wall and ceiling lights that look good and last, for homes, apartments and hospitality spaces on a sensible budget."
+      },
+      "image": { "brand": "1625244724120-1fd1d34d00f6", "essentials": "1758448511255-ac2a24a135d7" },
+      "image_alt": { "brand": "Hotel lobby with a statement chandelier", "essentials": "Reception lobby with a sculptural ring pendant" }
+    },
+    {
+      "key": "architectural", "slug": "architectural-and-commercial", "name": "Architectural and commercial",
+      "summary": { "brand": "Downlights, spots, track, linear", "essentials": "Downlights, panels, spots" },
+      "intro": {
+        "brand": "Precise, glare-free downlights, spotlights, track and linear systems with high colour rendering, for lobbies, homes, offices and retail.",
+        "essentials": "Reliable downlights, panels and spotlights for offices, corridors, apartments and back of house, specified to the right light levels."
+      },
+      "image": { "brand": "1640357897497-599b4fc84f51", "essentials": "1703289773827-7f838dbd5558" },
+      "image_alt": { "brand": "Interior with precise architectural and linear lighting", "essentials": "Dark interior with precise accent lighting" }
+    },
+    {
+      "key": "led", "slug": "led-strips-and-profiles", "name": "LED strips and profiles",
+      "summary": { "brand": "Cove, linear and concealed light", "essentials": "Strips, profiles, diffusers" },
+      "intro": {
+        "brand": "High-quality LED strips, profiles and diffusers for cove, linear and concealed lighting, with consistent colour from end to end.",
+        "essentials": "Dependable LED strips, aluminium profiles and diffusers for coves, shelves, kitchens and joinery."
+      },
+      "image": { "brand": "1560257084-d568f6eb7b29", "essentials": "1666585607888-3f6fe0b323d8" },
+      "image_alt": { "brand": "Curved corridor washed with concealed cove lighting", "essentials": "Living space with warm cove lighting and a city view" }
+    },
+    {
+      "key": "controls", "slug": "drivers-controls-and-smart", "name": "Drivers, controls and smart",
+      "summary": { "brand": "DALI, KNX, Casambi, drivers", "essentials": "Drivers, dimmers, smart switches" },
+      "intro": {
+        "brand": "DALI, KNX, Casambi and wireless control systems, keypads, sensors and drivers, matched to the control design for every scene.",
+        "essentials": "Drivers, dimmers and smart switches that make everyday lighting easy to control and kind on energy bills."
+      },
+      "image": { "brand": "1680416124510-5eae1beca412", "essentials": "1644057501622-dfa7dd26dbfb" },
+      "image_alt": { "brand": "Open-plan living space with scene-controlled lighting", "essentials": "Bedroom with soft concealed lighting" }
+    },
+    {
+      "key": "outdoor", "slug": "outdoor-lighting", "name": "Outdoor lighting",
+      "summary": { "brand": "Façade, landscape, pool", "essentials": "Wall, garden and step lights" },
+      "intro": {
+        "brand": "Façade, landscape, pool and in-ground lighting built for the Gulf climate, with IP65 to IP68 ratings and finishes that handle heat, sand and humidity.",
+        "essentials": "Wall, garden, path and step lights for villas and residential communities, rated for outdoor use in the UAE."
+      },
+      "image": { "brand": "1793244838695-360a290add40", "essentials": "1707189856923-46dd41ea2bdc" },
+      "image_alt": { "brand": "Modern building façade illuminated at night", "essentials": "Contemporary villa and pool illuminated at dusk" }
+    }
+  ],
+  "products": []
+}

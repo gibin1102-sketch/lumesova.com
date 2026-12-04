@@ -959,3 +959,84 @@ h1, h2, h3, h4, .statement { color: var(--heading); }
 @media (max-width: 380px) { .wordmark__name { font-size: 22px; } .wordmark__sub { font-size: 9px; } }
 .nav__link { font-size: 0.86rem; letter-spacing: 0.14em; }
 .eyebrow, .btn, .link-arrow, .breadcrumbs, .filter, .hero__bar, .footer-col h2, .footer-tagline, .field label, .mega__title { font-size: calc(var(--fs-xs) * 1.1); }
+
+/* ==========================================================================
+   Product pages (collections and categories)
+   ========================================================================== */
+.page-hero--product { min-height: 58vh; min-height: 58svh; }
+a.cat { text-decoration: none; }
+a.cat:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+.jump .filter[aria-current="page"] { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+
+.pgrid { display: grid; gap: clamp(1rem, 2vw, 1.75rem); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1080px) { .pgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pcard { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.pcard__media { position: relative; aspect-ratio: 1 / 1; background: var(--plaster); display: flex; align-items: center; justify-content: center; }
+.pcard__media img { width: 100%; height: 100%; object-fit: cover; }
+.pcard__noimg { width: 56px; height: 56px; color: var(--brass-line); }
+.pcard__noimg svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.2; }
+.pcard__body { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.25rem 1.25rem 1.4rem; flex: 1; }
+.pcard__by { font-family: var(--brand-font, var(--sans)); font-size: var(--fs-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass); }
+.pcard__name { font-family: var(--serif); font-weight: 500; font-size: 1.45rem; line-height: 1.2; }
+.pcard__desc { font-size: var(--fs-sm); color: var(--muted); }
+.pcard__specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 1rem; margin: 0.25rem 0 0; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+.pcard__specs div { min-width: 0; }
+.pcard__specs dt { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.pcard__specs dd { margin: 0; font-size: var(--fs-sm); color: var(--ink); }
+.pcard__price { font-family: var(--serif); font-size: 1.3rem; color: var(--ink); }
+.pcard__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: auto; padding-top: 0.75rem; }
+.pcard__actions .btn { min-height: 44px; padding: 0.6rem 1.2rem; }
+
+.pempty { max-width: 46rem; padding: clamp(1.75rem, 4vw, 3rem); border: 1px solid var(--line); border-radius: 12px; background: var(--plaster); }
+.pempty__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 1.75rem; }
+
+/* Logo lockup: "LIGHTING STUDIO" spans exactly the width of "LUMESOVA", both edges aligned */
+.wordmark { align-items: stretch; }
+.wordmark__name { display: block; margin-right: -0.14em; }
+.wordmark__sub { display: flex; justify-content: space-between; margin: 4px 0 0; letter-spacing: 0; }
+.wordmark__sub i { font-style: normal; }
+.wordmark--lg .wordmark__sub { margin-top: 6px; }
+.footer-brand .wordmark { align-items: stretch; }
+
+/* ==========================================================================
+   Contact: friendly quick-contact cards and a simple chat-style form
+   ========================================================================== */
+.contact-intro .lead { max-width: 30rem; }
+.ccards { display: grid; gap: 0.75rem; margin-top: 2rem; max-width: 26rem; }
+.ccard { display: flex; align-items: center; gap: 1rem; padding: 0.95rem 1.1rem; border-radius: 14px; background: #fff; border: 1px solid var(--line); transition: border-color 0.25s, transform 0.25s var(--ease), box-shadow 0.25s; }
+.ccard b { display: block; font-size: 1rem; font-weight: 600; color: var(--ink); }
+.ccard small { display: block; margin-top: 0.1rem; font-size: var(--fs-sm); color: var(--muted); }
+.ccard__icon { flex: none; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--plaster); color: var(--ink); }
+.ccard__icon svg { width: 20px; height: 20px; }
+.ccard--wa .ccard__icon { background: #25d366; color: #fff; }
+.ccard--wa .ccard__icon svg { fill: currentColor; }
+.ccard:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .ccard:hover { border-color: var(--brass-line); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(21, 20, 18, 0.08); } }
+.contact-where { margin-top: 1.5rem; font-size: var(--fs-sm); color: var(--muted); }
+
+.form-card { padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: 18px; background: #fff; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(21, 20, 18, 0.06); gap: 1.4rem; }
+.form-card__title { font-family: var(--serif); font-weight: 500; font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); line-height: 1.1; }
+.form-card__sub { margin-top: -0.9rem; font-size: var(--fs-sm); color: var(--muted); }
+.chipset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.chipset legend { padding: 0; margin-bottom: 0.6rem; font-size: 0.95rem; font-weight: 600; color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip { position: relative; cursor: pointer; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip span { display: inline-flex; align-items: center; min-height: 42px; padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--ivory); font-size: 0.92rem; color: var(--ink); transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+.chip input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chip input:focus-visible + span { outline: 2px solid var(--brass); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .chip:hover span { border-color: var(--brass-line); } }
+.field--soft label { font-family: var(--sans); font-size: 0.95rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.field--soft .opt { font-weight: 400; color: var(--muted); }
+.field--soft input, .field--soft textarea { min-height: 50px; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--ivory); transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s; }
+.field--soft textarea { min-height: 110px; }
+.field--soft input:focus, .field--soft textarea:focus { border-color: var(--brass-line); background: #fff; box-shadow: 0 0 0 3px rgba(176, 138, 82, 0.18); }
+.field--soft.field--invalid input { border-color: #a2402f; }
+.form-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+.btn--wa { background: #25d366; border-color: #25d366; color: #0b3d1f; }
+.btn--wa svg { fill: currentColor; width: 18px; height: 18px; }
+.btn--wa::before { background: #1ebe5d; }
+@media (hover: hover) and (pointer: fine) { .btn--wa:hover { color: #0b3d1f; border-color: #1ebe5d; } }
+.btn--wa:focus-visible { color: #0b3d1f; border-color: #1ebe5d; }
+.form-card .form__note { margin-top: -0.6rem; }

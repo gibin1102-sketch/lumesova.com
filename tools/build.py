@@ -11,6 +11,7 @@ import datetime
 import hashlib
 import html
 import json
+import urllib.parse
 import re
 from pathlib import Path
 
@@ -173,10 +174,10 @@ def website_schema():
     }
 
 
-def breadcrumb_schema(slug, crumb):
+def breadcrumb_schema(slug, crumb, trail=None):
     items = [{"@type": "ListItem", "position": 1, "name": "Home", "item": page_url("")}]
-    if slug:
-        items.append({"@type": "ListItem", "position": 2, "name": crumb, "item": page_url(slug)})
+    for name, s in (trail or ([[crumb, slug]] if slug else [])):
+        items.append({"@type": "ListItem", "position": len(items) + 1, "name": name, "item": page_url(s)})
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
 
 
@@ -191,7 +192,7 @@ def head(meta, css_v, js_v):
     if slug == "":
         schemas += [org_schema(), website_schema()]
     elif not meta.get("noindex"):
-        schemas.append(breadcrumb_schema(slug, meta.get("crumb", title)))
+        schemas.append(breadcrumb_schema(slug, meta.get("crumb", title), meta.get("crumbs")))
     schemas += meta.get("schema", [])
     ld = "\n".join(
         f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False, separators=(",", ":"))}</script>'
@@ -254,6 +255,11 @@ PRODUCT_CATS = [
 ]
 
 
+def sub_letters(text):
+    """Logo subline as single letters, spread by CSS so it spans exactly the width of LUMESOVA."""
+    return "".join("<i>&nbsp;</i>" if ch == " " else f"<i>{ch}</i>" for ch in text)
+
+
 SOCIALS = (("instagram", "Instagram"), ("linkedin", "LinkedIn"), ("facebook", "Facebook"), ("pinterest", "Pinterest"))
 
 
@@ -268,9 +274,9 @@ def mega_menu():
     cols = ""
     for key, title, sub, more in (("brand", "Brand collection", "Established brands", "View all brands"),
                                   ("essentials", "Essentials collection", "Everyday lighting, well chosen", "View all essentials")):
-        items = "".join(f'<li><a href="/products/#{key}-{a}">{n}</a></li>' for n, a in PRODUCT_CATS)
+        items = "".join(f'<li><a href="/products/{key}/{c["slug"]}/">{c["name"]}</a></li>' for c in PRODUCTS["categories"])
         cols += (f'<div class="mega__col"><p class="mega__title">{title}</p><p class="mega__sub">{sub}</p>'
-                 f'<ul>{items}</ul><a class="mega__all" href="/products/#{key}">{more} {ICONS["arrow"]}</a></div>')
+                 f'<ul>{items}</ul><a class="mega__all" href="/products/{key}/">{more} {ICONS["arrow"]}</a></div>')
     return f'<div class="mega" id="nav-products">{cols}</div>'
 
 
@@ -300,7 +306,7 @@ def header(meta):
 <header class="site-header{' site-header--light' if light else ''}">
   <div class="container site-header__inner">
     <a class="brand" href="/" aria-label="{SITE['name']} home">
-      <span class="logo-mark" aria-hidden="true"></span><span class="wordmark" aria-hidden="true"><span class="wordmark__name">Lumesova</span><span class="wordmark__sub">Lighting Studio</span></span>
+      <span class="logo-mark" aria-hidden="true"></span><span class="wordmark" aria-hidden="true"><span class="wordmark__name">Lumesova</span><span class="wordmark__sub">{sub_letters("Lighting Studio")}</span></span>
     </a>
     <nav class="nav" aria-label="Main">
       <ul class="nav__list">
@@ -330,14 +336,14 @@ def header(meta):
 
 def footer():
     s = SITE
-    plinks = "\n".join(f'<li><a href="/products/#{a}">{n}</a></li>' for n, a in (("Brand collection", "brand"), ("Essentials collection", "essentials")) ) + "\n" + \
-        "\n".join(f'<li><a href="/products/#brand-{a}">{n}</a></li>' for n, a in PRODUCT_CATS[:2] + PRODUCT_CATS[4:])
+    plinks = "\n".join(f'<li><a href="/products/{k}/">{n}</a></li>' for n, k in (("Brand collection", "brand"), ("Essentials collection", "essentials"))) + "\n" + \
+        "\n".join(f'<li><a href="/products/brand/{c["slug"]}/">{c["name"]}</a></li>' for c in PRODUCTS["categories"] if c["key"] in ("decorative", "architectural", "outdoor"))
     socials = socials_html()
     return f"""<footer class="site-footer">
   <div class="container">
     <div class="footer-top">
       <div>
-        <a class="footer-brand" href="/" aria-label="{s['name']} home"><span class="logo-mark" aria-hidden="true"></span><span class="wordmark wordmark--lg" aria-hidden="true"><span class="wordmark__name">Lumesova</span><span class="wordmark__sub">Lighting Studio</span></span></a>
+        <a class="footer-brand" href="/" aria-label="{s['name']} home"><span class="logo-mark" aria-hidden="true"></span><span class="wordmark wordmark--lg" aria-hidden="true"><span class="wordmark__name">Lumesova</span><span class="wordmark__sub">{sub_letters("Lighting Studio")}</span></span></a>
         <p class="footer-tagline">{s['tagline']}</p>
         <p class="footer-tag">A premium lighting design consultancy in Dubai. We design the lighting and supply the fixtures for villas, hotels, workspaces and developments, from concept to fixture.</p>
         {f'<div class="socials footer-socials">{socials}</div>' if socials else ''}
@@ -407,6 +413,154 @@ def substitute(body):
     return body
 
 
+# ---------------------------------------------------------------------------
+# Product pages, generated from tools/products.json
+PRODUCTS = json.loads((ROOT / "tools" / "products.json").read_text(encoding="utf-8"))
+
+
+def wa_link(text):
+    return f"https://wa.me/{SITE['whatsapp']}?text=" + urllib.parse.quote(text)
+
+
+def product_card(p):
+    e = lambda v: html.escape(str(v or ""), quote=True)
+    img = p.get("image") or ""
+    if re.fullmatch(r"\d{10,13}-[0-9a-f]{12}", img):
+        media = render_img(f"{img} | {p.get('name','')} | (min-width: 1080px) 30vw, (min-width: 640px) 45vw, 100vw")
+    elif img:
+        media = f'<img src="{e(img)}" alt="{e(p.get("name"))}" loading="lazy" decoding="async">'
+    else:
+        media = '<span class="pcard__noimg" aria-hidden="true">' + ICONS["design"] + "</span>"
+    specs = "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in (p.get("specs") or {}).items() if v)
+    by = " · ".join(x for x in (e(p.get("brand")), e(p.get("code"))) if x)
+    ask = wa_link(f"Hello Lumesova, I would like the price and availability of {p.get('name','')}" + (f" ({p.get('code')})" if p.get("code") else "") + ".")
+    sheet = f'<a class="link-arrow" href="{e(p["datasheet"])}" target="_blank" rel="noopener">Datasheet {ICONS["arrow"]}</a>' if p.get("datasheet") else ""
+    price = f'<p class="pcard__price">{e(p["price"])}</p>' if p.get("price") else ""
+    return (f'<article class="pcard" data-reveal><div class="pcard__media">{media}</div><div class="pcard__body">'
+            + (f'<p class="pcard__by">{by}</p>' if by else "")
+            + f'<h3 class="pcard__name">{e(p.get("name"))}</h3>'
+            + (f'<p class="pcard__desc">{e(p.get("description"))}</p>' if p.get("description") else "")
+            + (f'<dl class="pcard__specs">{specs}</dl>' if specs else "") + price
+            + f'<div class="pcard__actions"><a class="btn btn--solid" href="{ask}" target="_blank" rel="noopener">Ask for price</a>{sheet}</div></div></article>')
+
+
+def cta_block(title_html, lead, interest):
+    return f"""
+  <section class="cta" data-glow>
+    <div class="cta__media">[[img 1744776411221-702f2848b0b2 | Elegant restaurant with warm ambient lighting | 100vw]]</div>
+    <div class="container cta__inner">
+      <span class="eyebrow">Supply enquiry</span>
+      <h2 class="h1">{title_html}</h2>
+      <p class="lead">{lead}</p>
+      <div class="cta__actions">
+        <a class="btn btn--brass" href="/contact/?interest={urllib.parse.quote(interest)}">Request a quote [[icon:arrow]]</a>
+        <a class="btn btn--light" href="https://wa.me/{{{{WA}}}}" target="_blank" rel="noopener">WhatsApp us</a>
+      </div>
+    </div>
+  </section>"""
+
+
+def page_hero(img, alt, crumbs, eyebrow, h1, lead):
+    bc = '<li><a href="/">Home</a></li>' + "".join(
+        (f'<li><a href="/{s}/">{html.escape(n)}</a></li>' if i < len(crumbs) - 1 else f"<li>{html.escape(n)}</li>")
+        for i, (n, s) in enumerate(crumbs))
+    return f"""
+  <section class="page-hero page-hero--product">
+    <div class="page-hero__media">[[img {img} | {alt} | 100vw | eager]]</div>
+    <div class="container page-hero__content">
+      <ol class="breadcrumbs">{bc}</ol>
+      <span class="eyebrow">{eyebrow}</span>
+      <h1 class="h1">{h1}</h1>
+      <p class="lead">{lead}</p>
+    </div>
+  </section>"""
+
+
+def build_products(css_v, js_v, sitemap):
+    cols, cats, items = PRODUCTS["collections"], PRODUCTS["categories"], PRODUCTS.get("products", [])
+    def write(meta, body):
+        out = ROOT / meta["slug"] / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(head(meta, css_v, js_v) + "\n" + header(meta) + substitute(body) + "\n" + footer(), encoding="utf-8", newline="\n")
+        if not meta.get("noindex"):
+            sitemap.append((page_url(meta["slug"]), meta.get("priority", "0.7"), "weekly"))
+        print("built", out.relative_to(ROOT))
+
+    for col in cols:
+        k = col["key"]
+        other = next(c for c in cols if c["key"] != k)
+        # Collection page
+        cards = ""
+        for c in cats:
+            n = sum(1 for p in items if p.get("collection") == k and p.get("category") == c["key"])
+            count = f"{n} product{'s' if n != 1 else ''}" if n else c["summary"][k]
+            cards += f"""
+        <a class="cat" href="/products/{k}/{c['slug']}/" data-reveal>
+          <div class="cat__media">[[img {c['image'][k]} | {c['image_alt'][k]} | (min-width: 1080px) 20vw, (min-width: 700px) 33vw, 50vw]]</div>
+          <div class="cat__body"><h2 class="cat__title">{c['name']}</h2><span class="cat__meta">{count}</span></div>
+        </a>"""
+        body = f"""<main id="main">{page_hero(col['image'], col['image_alt'], [['Products', 'products'], [col['name'], 'products/' + k]], col['name'], col['title_lead'] + ' <em>' + col['title_em'] + '</em>', col['intro'])}
+  <section class="section">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <span class="eyebrow" data-reveal>Categories</span>
+          <h2 class="h1 mt-2" data-reveal>Choose a <em>category.</em></h2>
+        </div>
+        <p class="lead" data-reveal>Every product we supply is checked by our designers for light quality, finish and reliability. Not sure what you need? Tell us about the space and we will recommend it.</p>
+      </div>
+      <div class="cats cats--5">{cards}
+      </div>
+      <p class="muted mt-3" data-reveal>Looking for something else? See the <a class="link-arrow" href="/products/{other['key']}/">{other['name']} [[icon:arrow]]</a></p>
+    </div>
+  </section>
+{cta_block('Need fixtures supplied? <em>We will handle it.</em>', 'Send us your list or your drawings and we will come back with a supply proposal.', 'Specification and supply')}
+</main>"""
+        write({"slug": f"products/{k}", "title": f"{col['name']}: Lighting Products in Dubai | Lumesova",
+               "description": f"{col['name']} from Lumesova in Dubai: {col['tagline'].lower()}. Decorative, architectural, LED strips, controls and outdoor lighting.",
+               "og_image": col["image"], "priority": "0.7",
+               "crumbs": [["Products", "products"], [col["name"], f"products/{k}"]]}, body)
+
+        # Category pages
+        for c in cats:
+            mine = [p for p in items if p.get("collection") == k and p.get("category") == c["key"]]
+            chips = "".join(
+                (f'<a class="filter" href="/products/{k}/{o["slug"]}/" aria-current="page">{o["name"]}</a>' if o is c
+                 else f'<a class="filter" href="/products/{k}/{o["slug"]}/">{o["name"]}</a>') for o in cats)
+            if mine:
+                grid = '<div class="pgrid">' + "".join(product_card(p) for p in mine) + "</div>"
+            else:
+                ask = wa_link(f"Hello Lumesova, please send me the {col['name']} catalogue for {c['name'].lower()}.")
+                grid = f"""<div class="pempty" data-reveal>
+          <span class="eyebrow">Catalogue</span>
+          <h2 class="h2 mt-2">Our {c['name'].lower()} range <em>is being added.</em></h2>
+          <p class="muted mt-2">Ask us for the full catalogue, current availability and prices. We reply quickly on WhatsApp.</p>
+          <div class="pempty__actions">
+            <a class="btn btn--solid" href="{ask}" target="_blank" rel="noopener">Ask on WhatsApp [[icon:arrow]]</a>
+            <a class="link-arrow" href="/contact/?interest=Specification%20and%20supply">Request a quote [[icon:arrow]]</a>
+          </div>
+        </div>"""
+            body = f"""<main id="main">{page_hero(c['image'][k], c['image_alt'][k], [['Products', 'products'], [col['name'], 'products/' + k], [c['name'], f'products/{k}/' + c['slug']]], col['name'], c['name'], c['intro'][k])}
+  <section class="section section--tight" style="padding-bottom:0">
+    <div class="container">
+      <nav class="jump" aria-label="{col['name']} categories">{chips}</nav>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      {grid}
+      <p class="muted mt-3">Also see {c['name'].lower()} in the <a class="link-arrow" href="/products/{other['key']}/{c['slug']}/">{other['name']} [[icon:arrow]]</a></p>
+    </div>
+  </section>
+{cta_block('Need ' + c['name'].lower() + '? <em>We will source it.</em>', 'Tell us what your project needs and we will prepare the specification and a supply proposal.', 'Specification and supply')}
+</main>"""
+            write({"slug": f"products/{k}/{c['slug']}", "title": f"{c['name']} | {col['name']} | Lumesova Dubai",
+                   "description": f"{c['name']} in Dubai from the Lumesova {col['name']}. {c['intro'][k]}"[:158],
+                   "og_image": c["image"][k], "priority": "0.6",
+                   "noindex": not mine,   # kept out of Google until real products are added
+                   "crumbs": [["Products", "products"], [col["name"], f"products/{k}"], [c["name"], f"products/{k}/{c['slug']}"]]}, body)
+
+
 def build():
     css_v, js_v = file_hash("assets/css/style.css"), file_hash("assets/js/main.js")
     today = datetime.date.today().isoformat()
@@ -431,6 +585,7 @@ def build():
         if not meta.get("noindex"):
             sitemap.append((page_url(slug), meta.get("priority", "0.8"), meta.get("changefreq", "monthly")))
         print("built", out.relative_to(ROOT))
+    build_products(css_v, js_v, sitemap)
 
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for loc, pr, cf in sorted(sitemap, key=lambda x: -float(x[1])):

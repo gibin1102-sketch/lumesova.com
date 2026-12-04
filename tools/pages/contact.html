@@ -8,101 +8,86 @@
   "schema": [{"@context": "https://schema.org", "@type": "ContactPage", "name": "Contact Lumesova Lighting Studio", "url": "https://lumesova.com/contact/", "about": {"@id": "https://lumesova.com/#business"}}]
 } -->
 <main id="main">
-  <section class="section" style="padding-top:calc(var(--header-h) + clamp(3rem, 6vw, 6rem))">
+  <section class="section contact" style="padding-top:calc(var(--header-h) + clamp(2.5rem, 5vw, 5rem))">
     <div class="container">
       <ol class="breadcrumbs" style="color:var(--muted)"><li><a href="/">Home</a></li><li>Contact</li></ol>
       <div class="contact-grid">
-        <div class="stack">
+        <div class="contact-intro">
           <span class="eyebrow">Contact</span>
-          <h1 class="h1">Let's talk about <em>your project.</em></h1>
-          <p class="lead">Tell us about your project. Our team handles the planning and all the lighting drawings. We reply within one business day with our approach and a fee proposal.</p>
-          <ul class="contact-list mt-3">
-            <li><span class="label">Phone</span><br><a href="{{PHONE_LINK}}">{{PHONE}}</a></li>
-            <li><span class="label">Email</span><br><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></li>
-            <li><span class="label">WhatsApp</span><br><a href="https://wa.me/{{WA}}" target="_blank" rel="noopener">Message us</a></li>
-            <li><span class="label">Office</span><br><span class="value">{{ADDRESS}}</span></li>
-            <li><span class="label">Office hours</span><br><span class="value">{{HOURS}}</span></li>
-          </ul>
+          <h1 class="h1 mt-2">Let's talk about <em>your space.</em></h1>
+          <p class="lead mt-2">A villa, a restaurant, an office or a single room: tell us a little about it and we will take it from there. No drawings needed.</p>
+
+          <div class="ccards">
+            <a class="ccard ccard--wa" href="https://wa.me/{{WA}}" target="_blank" rel="noopener">
+              <span class="ccard__icon">[[icon:whatsapp]]</span>
+              <span><b>WhatsApp</b><small>The quickest way to reach us</small></span>
+            </a>
+            <a class="ccard" href="{{PHONE_LINK}}">
+              <span class="ccard__icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>
+              <span><b>Call us</b><small>{{PHONE}}</small></span>
+            </a>
+            <a class="ccard" href="mailto:{{EMAIL}}">
+              <span class="ccard__icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+              <span><b>Email</b><small>{{EMAIL}}</small></span>
+            </a>
+          </div>
+          <p class="contact-where">Based in {{ADDRESS}}, working across the UAE.</p>
         </div>
 
-        <form class="form" id="enquiry-form" action="mailto:{{EMAIL}}" method="post" data-whatsapp="{{WA}}" data-email="{{EMAIL}}" aria-describedby="form-note">
+        <form class="form form-card" id="enquiry-form" action="mailto:{{EMAIL}}" method="post" data-whatsapp="{{WA}}" data-email="{{EMAIL}}" aria-describedby="form-note">
+          <h2 class="form-card__title">Send us a message</h2>
+          <p class="form-card__sub">Takes about a minute. Only your name and number are needed.</p>
+
+          <fieldset class="chipset">
+            <legend>What can we help with?</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="interest" value="Lighting design"><span>Lighting design</span></label>
+              <label class="chip"><input type="radio" name="interest" value="Products and supply"><span>Products and supply</span></label>
+              <label class="chip"><input type="radio" name="interest" value="Lighting controls"><span>Lighting controls</span></label>
+              <label class="chip"><input type="radio" name="interest" value="Something else"><span>Something else</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="chipset">
+            <legend>What kind of space?</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="project" value="Villa or home"><span>Villa or home</span></label>
+              <label class="chip"><input type="radio" name="project" value="Apartment"><span>Apartment</span></label>
+              <label class="chip"><input type="radio" name="project" value="Office"><span>Office</span></label>
+              <label class="chip"><input type="radio" name="project" value="Hotel or restaurant"><span>Hotel or restaurant</span></label>
+              <label class="chip"><input type="radio" name="project" value="Shop or showroom"><span>Shop or showroom</span></label>
+              <label class="chip"><input type="radio" name="project" value="Other"><span>Other</span></label>
+            </div>
+          </fieldset>
+
           <div class="form__row">
-            <div class="field">
-              <label for="f-name">Full name *</label>
-              <input id="f-name" name="name" type="text" autocomplete="name" required placeholder="Your name">
-              <span class="field__error">Please enter your name.</span>
+            <div class="field field--soft">
+              <label for="f-name">Your name</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required placeholder="e.g. Sara Ahmed">
+              <span class="field__error">Please tell us your name.</span>
             </div>
-            <div class="field">
-              <label for="f-email">Email *</label>
-              <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@company.com">
-              <span class="field__error">Please enter a valid email.</span>
-            </div>
-          </div>
-          <div class="form__row">
-            <div class="field">
-              <label for="f-phone">Phone / WhatsApp</label>
-              <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+971">
-            </div>
-            <div class="field">
-              <label for="f-interest">I'm interested in *</label>
-              <select id="f-interest" name="interest" required>
-                <option value="">Select an option</option>
-                <option>Lighting design</option>
-                <option>Calculations &amp; technical design</option>
-                <option>Consultancy &amp; coordination</option>
-                <option>Lighting controls</option>
-                <option>Specification and supply</option>
-                <option>Site supervision</option>
-                <option>Something else</option>
-              </select>
-              <span class="field__error">Please choose an option.</span>
+            <div class="field field--soft">
+              <label for="f-phone">Phone or WhatsApp</label>
+              <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+971 5X XXX XXXX">
+              <span class="field__error">Please add a number we can reach you on.</span>
             </div>
           </div>
-          <div class="field">
-            <label for="f-project">Project type</label>
-            <select id="f-project" name="project">
-              <option value="">Select a project type</option>
-              <option>Residential / commercial tower</option>
-              <option>Hotel / hospitality</option>
-              <option>Office building</option>
-              <option>Retail / mall</option>
-              <option>Residential development</option>
-              <option>Villa / private residence</option>
-              <option>Restaurant / F&amp;B</option>
-              <option>Façade / landscape</option>
-              <option>Other</option>
-            </select>
+          <div class="field field--soft">
+            <label for="f-email">Email <span class="opt">(optional)</span></label>
+            <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+            <span class="field__error">That email doesn't look right.</span>
           </div>
-          <div class="form__row">
-            <div class="field">
-              <label for="f-stage">Project stage</label>
-              <select id="f-stage" name="stage">
-                <option value="">Select a stage</option>
-                <option>Concept</option>
-                <option>Design development</option>
-                <option>Tender</option>
-                <option>Under construction</option>
-                <option>Existing building / upgrade</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="f-size">Size (floors or area)</label>
-              <input id="f-size" name="size" type="text" placeholder="e.g. G+20, or 12,000 sq ft">
-            </div>
-          </div>
-          <div class="field">
-            <label for="f-message">Tell us about your project *</label>
-            <textarea id="f-message" name="message" required placeholder="Location, building type, number of floors, timeline and what you need from us."></textarea>
-            <span class="field__error">Please add a short message.</span>
+          <div class="field field--soft">
+            <label for="f-message">Anything you'd like to share? <span class="opt">(optional)</span></label>
+            <textarea id="f-message" name="message" rows="4" placeholder="Where is it, roughly how big, and when would you like to start?"></textarea>
           </div>
           <div class="hp" aria-hidden="true"><label for="f-web">Website</label><input id="f-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-          <div class="row-between" style="align-items:center">
-            <div style="display:flex;flex-wrap:wrap;gap:.75rem">
-              <button class="btn btn--solid" type="submit" value="whatsapp">Send via WhatsApp [[icon:arrow]]</button>
-              <button class="btn" type="submit" value="email">Send via Email</button>
-            </div>
+
+          <div class="form-card__actions">
+            <button class="btn btn--wa" type="submit" value="whatsapp">[[icon:whatsapp]] Send on WhatsApp</button>
+            <button class="link-arrow" type="submit" value="email">Or send by email [[icon:arrow]]</button>
           </div>
-          <p class="form__note" id="form-note">Your details are only used to reply to your enquiry.</p>
+          <p class="form__note" id="form-note">We only use your details to reply to you.</p>
           <p class="form__status" role="status" aria-live="polite"></p>
         </form>
       </div>
@@ -118,6 +103,9 @@
   </section>
 </main>
 <script>
-/* Pre-select the "interested in" option when arriving from a product link (?interest=...) */
-(function(){try{var v=new URLSearchParams(location.search).get('interest');if(!v)return;var s=document.getElementById('f-interest');for(var i=0;i<s.options.length;i++){if(s.options[i].text.toLowerCase()===v.toLowerCase()){s.selectedIndex=i;return;}}var m=document.getElementById('f-message');if(m&&!m.value)m.value='I am interested in: '+v+'\n';}catch(e){}})();
+/* Arriving from a button such as "Request a quote" (?interest=...): pre-select the matching choice */
+(function(){try{var v=(new URLSearchParams(location.search).get('interest')||'').toLowerCase();if(!v)return;
+var map={'lighting design':'Lighting design','specification and supply':'Products and supply','products and supply':'Products and supply','lighting controls':'Lighting controls'};
+var want=map[v]||'Something else';var r=document.querySelector('input[name="interest"][value="'+want+'"]');if(r)r.checked=true;
+if(!map[v]){var m=document.getElementById('f-message');if(m&&!m.value)m.value='I am interested in: '+v+'\n';}}catch(e){}})();
 </script>
