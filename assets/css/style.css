@@ -934,3 +934,28 @@ h1, h2, h3, h4, .statement { color: var(--heading); }
 .socials a { width: 38px; height: 38px; color: var(--plaster); }
 .socials svg { width: 16px; height: 16px; }
 .mobile-menu__foot .socials { margin-top: 0.25rem; }
+
+/* ==========================================================================
+   Company font: Isonorm (licensed by Lumesova). Used for the logo name, menu,
+   small uppercase labels and buttons. Headings keep the serif, body keeps Manrope.
+   ========================================================================== */
+@font-face {
+  font-family: "Isonorm";
+  src: url("/assets/fonts/isonorm-regular.woff2") format("woff2"), url("/assets/fonts/isonorm-regular.otf") format("opentype");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+:root { --brand-font: "Isonorm", var(--sans); }
+.wordmark, .eyebrow, .nav__link, .btn, .link-arrow, .breadcrumbs, .filter, .hero__bar, .hero__caption,
+.cat__meta, .tile__meta, .project__meta, .stat__label, .field label, .footer-col h2, .footer-tagline,
+.mobile-menu__list a small, .mega__title, .tags li, .contact-list dt, .contact-list .label, .service__num {
+  font-family: var(--brand-font); font-weight: 400; font-synthesis: none;
+}
+.wordmark__name { font-weight: 400; }
+/* Isonorm is narrow: larger, more open spacing so the name keeps the logo's proportions */
+.wordmark__name { font-size: 26px; letter-spacing: 0.14em; margin-right: -0.14em; }
+.wordmark__sub { font-size: 10.5px; letter-spacing: 0.13em; margin-right: -0.13em; margin-top: 5px; }
+.wordmark--lg .wordmark__name { font-size: 27px; }
+.wordmark--lg .wordmark__sub { font-size: 11px; }
+@media (max-width: 380px) { .wordmark__name { font-size: 22px; } .wordmark__sub { font-size: 9px; } }
+.nav__link { font-size: 0.86rem; letter-spacing: 0.14em; }
+.eyebrow, .btn, .link-arrow, .breadcrumbs, .filter, .hero__bar, .footer-col h2, .footer-tagline, .field label, .mega__title { font-size: calc(var(--fs-xs) * 1.1); }
