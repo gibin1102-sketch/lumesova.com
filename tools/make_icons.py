@@ -49,7 +49,7 @@ def icon(size, pad_ratio, path, bg=INK, svg="logo-mark-light.svg"):
 
 # Bold version of the mark for tiny sizes (browser tabs): the fine double strokes of the
 # logo vanish at 16-32px, so we thicken them with a matching outline stroke.
-GOLD = "#f2a33a"   # Amber Glow
+GOLD = "#ffffff"   # white mark
 _m = (IMG / "logo-mark-light.svg").read_text()
 _vb = _m.split('viewBox="')[1].split('"')[0]
 _d = _m.split(' d="')[1].split('"')[0]

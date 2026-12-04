@@ -200,9 +200,9 @@ ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
 .logo-word { -webkit-mask-image: url("/assets/img/logo-word.svg"); mask-image: url("/assets/img/logo-word.svg"); aspect-ratio: 389.3 / 92.4; }
 .logo-full { -webkit-mask-image: url("/assets/img/logo-full.svg"); mask-image: url("/assets/img/logo-full.svg"); aspect-ratio: 389.3 / 380.2; }
 .brand { display: inline-flex; align-items: center; gap: 0.8rem; flex: none; }
-.brand .logo-mark { width: 38px; height: 41px; color: var(--logo); }
-.site-header.is-solid .brand .logo-mark, .site-header--light .brand .logo-mark { color: var(--logo); }
-.menu-open .site-header .brand .logo-mark { color: var(--logo); }
+.brand .logo-mark { width: 38px; height: 41px; color: inherit; } /* white on dark banners, dark on the light header */
+.site-header.is-solid .brand .logo-mark, .site-header--light .brand .logo-mark { color: inherit; }
+.menu-open .site-header .brand .logo-mark { color: inherit; }
 .brand .logo-word { width: 138px; height: 33px; }
 @media (max-width: 380px) { .brand .logo-word { width: 118px; height: 28px; } }
 
@@ -825,7 +825,7 @@ h1, h2, h3, h4, .statement { color: var(--heading); }
 .wordmark__sub { margin-top: 5px; font-weight: 400; font-size: 9.5px; letter-spacing: 0.07em; margin-right: -0.07em; }
 @media (max-width: 380px) { .wordmark__name { font-size: 18px; } .wordmark__sub { font-size: 8px; } }
 .footer-brand { display: inline-flex; flex-direction: column; align-items: center; gap: 1.1rem; color: var(--plaster); }
-.footer-brand .logo-mark { width: 92px; height: 100px; color: var(--logo); }
+.footer-brand .logo-mark { width: 92px; height: 100px; color: #ffffff; }
 .wordmark--lg .wordmark__name { font-size: 34px; }
 .wordmark--lg .wordmark__sub { margin-top: 8px; font-size: 14px; }
 
