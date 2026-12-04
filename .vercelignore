@@ -2,4 +2,4 @@ tools/
 .claude/
 GUIDE.md
 *.py
-brand/
+/brand/

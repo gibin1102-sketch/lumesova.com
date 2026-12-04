@@ -8,4 +8,4 @@ Thumbs.db
 
 # Vercel deploy hook URL (secret, never commit)
 .deploy-hook
-brand/
+/brand/
