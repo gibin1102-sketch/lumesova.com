@@ -29,12 +29,12 @@ SITE = {
     "phone": "+971 54 406 6780",
     "whatsapp": "971544066780",          # digits only, with country code
     "email": "info@lumesova.com",
-    "street": "",   # e.g. "Office 1204, Bay Square 5, Business Bay", leave empty until confirmed
-    "city": "Dubai",
-    "region": "Dubai",
+    "street": "Business Center, Sharjah Publishing City Free Zone",
+    "city": "Sharjah",
+    "region": "Sharjah",
     "country": "AE",
     "country_name": "United Arab Emirates",
-    "geo": (25.1866, 55.2650),            # TODO: exact map pin
+    "geo": None,   # exact map pin (lat, lng) once known; the address is used meanwhile
     "hours": "Mo-Fr 09:00-18:00",
     "hours_human": "Monday to Friday, 9:00 to 18:00",
     "support_human": "24/7 on WhatsApp and phone",
@@ -47,7 +47,7 @@ SITE = {
     "facebook": "https://www.facebook.com/lumesova",
     "pinterest": "https://www.pinterest.com/lumesova",
     "socials_live": [],   # e.g. ["linkedin"] once that page really exists
-    "map_query": "Business Bay, Dubai",   # TODO: business name/address for the Google map
+    "map_query": "Sharjah Publishing City Free Zone, Sharjah",
     "og_default": "/assets/img/og-image.jpg",
 }
 
@@ -143,7 +143,7 @@ def org_schema():
             "addressRegion": s["region"],
             "addressCountry": s["country"],
         },
-        "geo": {"@type": "GeoCoordinates", "latitude": s["geo"][0], "longitude": s["geo"][1]},
+        **({"geo": {"@type": "GeoCoordinates", "latitude": s["geo"][0], "longitude": s["geo"][1]}} if s.get("geo") else {}),
         "openingHours": s["hours"],
         "contactPoint": {
             "@type": "ContactPoint",
