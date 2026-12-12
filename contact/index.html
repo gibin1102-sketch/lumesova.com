@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap">
 <link rel="preload" href="/assets/img/logo-mark.svg" as="image" type="image/svg+xml" crossorigin>
 <link rel="preload" href="/assets/fonts/isonorm-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/style.css?v=c92d4467e4">
+<link rel="stylesheet" href="/assets/css/style.css?v=1220ef45a4">
 <script>
 (function(d){d.className+=' js';setTimeout(function(){if(!window.__lumesova){d.className=d.className.replace(/\bjs\b/,'')+' is-loaded';}},3500);})(document.documentElement);
 </script>
@@ -111,7 +111,6 @@
 
         <form class="form form-card" id="enquiry-form" action="mailto:info@lumesova.com" method="post" data-whatsapp="971544066780" data-email="info@lumesova.com" aria-describedby="form-note">
           <h2 class="form-card__title">Send us a message</h2>
-          <p class="form-card__sub">Takes about a minute. Only your name and number are needed.</p>
 
           <fieldset class="chipset">
             <legend>What can we help with?</legend>
@@ -123,17 +122,6 @@
             </div>
           </fieldset>
 
-          <fieldset class="chipset">
-            <legend>What kind of space?</legend>
-            <div class="chips">
-              <label class="chip"><input type="radio" name="project" value="Villa or home"><span>Villa or home</span></label>
-              <label class="chip"><input type="radio" name="project" value="Apartment"><span>Apartment</span></label>
-              <label class="chip"><input type="radio" name="project" value="Office"><span>Office</span></label>
-              <label class="chip"><input type="radio" name="project" value="Hotel or restaurant"><span>Hotel or restaurant</span></label>
-              <label class="chip"><input type="radio" name="project" value="Shop or showroom"><span>Shop or showroom</span></label>
-              <label class="chip"><input type="radio" name="project" value="Other"><span>Other</span></label>
-            </div>
-          </fieldset>
 
           <div class="form__row">
             <div class="field field--soft">
@@ -148,13 +136,8 @@
             </div>
           </div>
           <div class="field field--soft">
-            <label for="f-email">Email <span class="opt">(optional)</span></label>
-            <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
-            <span class="field__error">That email doesn't look right.</span>
-          </div>
-          <div class="field field--soft">
-            <label for="f-message">Anything you'd like to share? <span class="opt">(optional)</span></label>
-            <textarea id="f-message" name="message" rows="4" placeholder="Where is it, roughly how big, and when would you like to start?"></textarea>
+            <label for="f-message">Message <span class="opt">(optional)</span></label>
+            <textarea id="f-message" name="message" rows="2" placeholder="Type of space, location, timeline..."></textarea>
           </div>
           <div class="hp" aria-hidden="true"><label for="f-web">Website</label><input id="f-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
 
