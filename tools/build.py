@@ -93,7 +93,14 @@ def render_img(spec):
     alt = parts[1] if len(parts) > 1 else ""
     sizes = parts[2] if len(parts) > 2 and parts[2] else "100vw"
     flags = parts[3] if len(parts) > 3 else ""
-    if pid.startswith("/"):  # local image
+    if pid.startswith("local:"):  # our own photos: assets/img/photos/<name>-<width>.jpg
+        name = pid[6:]
+        widths = [w for w in SIZES if (ROOT / "assets" / "img" / "photos" / f"{name}-{w}.jpg").exists()]
+        if not widths:
+            raise SystemExit(f"missing photo files for {name}")
+        src = f"/assets/img/photos/{name}-{widths[-1] if widths[-1] <= 1600 else 1600}.jpg"
+        srcset = ", ".join(f"/assets/img/photos/{name}-{w}.jpg {w}w" for w in widths)
+    elif pid.startswith("/"):  # local image
         src, srcset = pid, ""
     else:
         src = unsplash(pid, 1600)
