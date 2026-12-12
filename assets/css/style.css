@@ -1102,3 +1102,9 @@ a.cat:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
 .ptabs__title { margin: 0 0 1.25rem; font-family: var(--serif); font-weight: 400; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
 .js .ptabs [data-tabs] ~ .ptabs__panel .ptabs__title, .js .ptabs__groups ~ .ptabs__group > h2 { }
 .js .ptabs .ptabs__panel[hidden], .js .ptabs .ptabs__group[hidden] { display: none; }
+
+/* Product category pages: category chips sit right under the hero, products right under the chips */
+.page-hero + .section--tight:has(.jump) { padding-top: clamp(1.25rem, 1rem + 1vw, 1.75rem); }
+.section--tight:has(.jump) + .section { padding-top: clamp(1.25rem, 1rem + 1vw, 2rem); }
+.ptabs__groups { margin-bottom: 1rem; }
+.psubs { margin-bottom: 1.25rem; }
