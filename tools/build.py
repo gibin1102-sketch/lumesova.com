@@ -443,7 +443,8 @@ def product_card(p):
     ask = wa_link(f"Hello Lumesova, I would like the price and availability of {p.get('name','')}" + (f" ({p.get('code')})" if p.get("code") else "") + ".")
     sheet = f'<a class="link-arrow" href="{e(p["datasheet"])}" target="_blank" rel="noopener">Datasheet {ICONS["arrow"]}</a>' if p.get("datasheet") else ""
     price = f'<p class="pcard__price">{e(p["price"])}</p>' if p.get("price") else ""
-    return (f'<article class="pcard" data-reveal><div class="pcard__media">{media}</div><div class="pcard__body">'
+    fit = " pcard--contain" if p.get("fit") == "contain" else ""
+    return (f'<article class="pcard{fit}" data-reveal><div class="pcard__media">{media}</div><div class="pcard__body">'
             + (f'<p class="pcard__by">{by}</p>' if by else "")
             + f'<h3 class="pcard__name">{e(p.get("name"))}</h3>'
             + (f'<p class="pcard__desc">{e(p.get("description"))}</p>' if p.get("description") else "")
@@ -534,7 +535,37 @@ def build_products(css_v, js_v, sitemap):
             chips = "".join(
                 (f'<a class="filter" href="/products/{k}/{o["slug"]}/" aria-current="page">{o["name"]}</a>' if o is c
                  else f'<a class="filter" href="/products/{k}/{o["slug"]}/">{o["name"]}</a>') for o in cats)
-            if mine:
+            groups = (c.get("groups") or {}).get(k)
+            def empty_panel(label):
+                ask = wa_link(f"Hello Lumesova, please send me the {col['name']} catalogue for {label.lower()}.")
+                return f"""<div class="pempty" data-reveal>
+          <span class="eyebrow">Catalogue</span>
+          <h2 class="h2 mt-2">Our {label.lower()} range <em>is being added.</em></h2>
+          <p class="muted mt-2">Ask us for the full catalogue, current availability and prices. We reply quickly on WhatsApp.</p>
+          <div class="pempty__actions">
+            <a class="btn btn--solid" href="{ask}" target="_blank" rel="noopener">Ask on WhatsApp [[icon:arrow]]</a>
+            <a class="link-arrow" href="/contact/?interest=Specification%20and%20supply">Request a quote [[icon:arrow]]</a>
+          </div>
+        </div>"""
+            if groups:
+                gtabs, gpanels = "", ""
+                for gi, g in enumerate(groups):
+                    gid = f"g-{g['key']}"
+                    gtabs += f'<button type="button" role="tab" id="t-{gid}" aria-controls="{gid}" aria-selected="{"true" if gi == 0 else "false"}" class="ptab">{g["name"]}</button>'
+                    if g["subs"]:
+                        stabs, spanels = "", ""
+                        for si, sb in enumerate(g["subs"]):
+                            sid = f"s-{g['key']}-{sb['key']}"
+                            prods = [p for p in mine if p.get("group") == g["key"] and p.get("sub") == sb["key"]]
+                            stabs += f'<button type="button" role="tab" id="t-{sid}" aria-controls="{sid}" aria-selected="{"true" if si == 0 else "false"}" class="psub">{sb["name"]}<span class="psub__n">{len(prods)}</span></button>'
+                            inner = ('<div class="pgrid">' + "".join(product_card(p) for p in prods) + "</div>") if prods else empty_panel(sb["name"])
+                            spanels += f'<div class="ptabs__panel" role="tabpanel" id="{sid}" aria-labelledby="t-{sid}"><h3 class="ptabs__title">{sb["name"]}</h3>{inner}</div>'
+                        body_g = f'<div class="psubs" role="tablist" aria-label="{g["name"]} types" data-tabs>{stabs}</div>{spanels}'
+                    else:
+                        body_g = empty_panel(f"{g['name']} {c['name']}")
+                    gpanels += f'<section class="ptabs__group" role="tabpanel" id="{gid}" aria-labelledby="t-{gid}"><h2 class="sr-only">{g["name"]}</h2>{body_g}</section>'
+                grid = f'<div class="ptabs"><div class="ptabs__groups" role="tablist" aria-label="Collections" data-tabs>{gtabs}</div>{gpanels}</div>'
+            elif mine:
                 grid = '<div class="pgrid">' + "".join(product_card(p) for p in mine) + "</div>"
             else:
                 ask = wa_link(f"Hello Lumesova, please send me the {col['name']} catalogue for {c['name'].lower()}.")

@@ -371,6 +371,32 @@
     item.querySelectorAll(".mega a").forEach(function (a) { a.addEventListener("click", function () { set(false); }); });
   });
 
+  /* ---- Product tabs (Internal / External and their types). Without JS every panel simply shows ---- */
+  $$("[data-tabs]").forEach(function (list) {
+    var tabs = [].slice.call(list.querySelectorAll('[role="tab"]'));
+    function show(t, focus) {
+      tabs.forEach(function (o) {
+        var on = o === t;
+        o.setAttribute("aria-selected", on ? "true" : "false");
+        o.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(o.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) t.focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { show(t); });
+      t.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          show(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length], true);
+        }
+      });
+    });
+    var first = tabs.filter(function (t) { return t.getAttribute("aria-selected") === "true"; })[0] || tabs[0];
+    if (first) show(first);
+  });
+
   /* ---- FAQ: one answer open at a time (also in browsers without <details name>) ---- */
   $$(".faq").forEach(function (faq) {
     var items = faq.querySelectorAll("details");

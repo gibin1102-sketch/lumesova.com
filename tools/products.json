@@ -82,6 +82,33 @@
       "image_alt": {
         "brand": "Interior with precise architectural and linear lighting",
         "essentials": "Dark interior with precise accent lighting"
+      },
+      "groups": {
+        "essentials": [
+          {
+            "key": "internal",
+            "name": "Internal",
+            "subs": [
+              {
+                "key": "trimless",
+                "name": "Trimless recessed downlight"
+              },
+              {
+                "key": "trim",
+                "name": "Trim recessed downlight"
+              },
+              {
+                "key": "surface",
+                "name": "Surface mounted"
+              }
+            ]
+          },
+          {
+            "key": "external",
+            "name": "External",
+            "subs": []
+          }
+        ]
       }
     },
     {
@@ -206,6 +233,96 @@
       "description": "Floating illuminated rings in a cascading arrangement. Clean, modern and calm, for living rooms, receptions and stair voids.",
       "specs": {},
       "image": "/assets/img/products/halo-series.jpg",
+      "datasheet": "",
+      "price": ""
+    },
+    {
+      "collection": "essentials",
+      "category": "architectural",
+      "group": "internal",
+      "sub": "trimless",
+      "name": "Alba Series",
+      "brand": "",
+      "code": "",
+      "description": "A trimless recessed downlight that sits flush with the ceiling, so only the light is seen. Deep-set for soft, glare-free light in living spaces, lobbies and corridors.",
+      "specs": {},
+      "image": "/assets/img/products/alba-series.jpg",
+      "fit": "contain",
+      "datasheet": "",
+      "price": ""
+    },
+    {
+      "collection": "essentials",
+      "category": "architectural",
+      "group": "internal",
+      "sub": "trimless",
+      "name": "Kairo Series",
+      "brand": "",
+      "code": "",
+      "description": "A trimless recessed downlight with a tilting module, for accenting art, joinery and feature walls while the fitting itself disappears into the ceiling.",
+      "specs": {},
+      "image": "/assets/img/products/kairo-series.jpg",
+      "fit": "contain",
+      "datasheet": "",
+      "price": ""
+    },
+    {
+      "collection": "essentials",
+      "category": "architectural",
+      "group": "internal",
+      "sub": "trim",
+      "name": "Nova Adj",
+      "brand": "",
+      "code": "",
+      "description": "An adjustable recessed downlight with a slim trim. The light head tilts and rotates to aim light exactly where it is needed.",
+      "specs": {},
+      "image": "/assets/img/products/nova-adj.jpg",
+      "fit": "contain",
+      "datasheet": "",
+      "price": ""
+    },
+    {
+      "collection": "essentials",
+      "category": "architectural",
+      "group": "internal",
+      "sub": "trim",
+      "name": "Prism Line 12",
+      "brand": "",
+      "code": "",
+      "description": "A linear recessed fitting with twelve small light heads in a slim trim, for precise, rhythmic accent lighting along counters, shelves and display walls.",
+      "specs": {},
+      "image": "/assets/img/products/prism-line-12.jpg",
+      "fit": "contain",
+      "datasheet": "",
+      "price": ""
+    },
+    {
+      "collection": "essentials",
+      "category": "architectural",
+      "group": "internal",
+      "sub": "trim",
+      "name": "Prism Line 6",
+      "brand": "",
+      "code": "",
+      "description": "A compact linear recessed fitting with six small light heads in a slim trim, for focused accent light in tighter spaces.",
+      "specs": {},
+      "image": "/assets/img/products/prism-line-6.jpg",
+      "fit": "contain",
+      "datasheet": "",
+      "price": ""
+    },
+    {
+      "collection": "essentials",
+      "category": "architectural",
+      "group": "internal",
+      "sub": "surface",
+      "name": "Pivot Adj",
+      "brand": "",
+      "code": "",
+      "description": "A surface-mounted cylinder spotlight with a pivoting head, for ceilings where recessed lighting is not possible. Clean, minimal and fully adjustable.",
+      "specs": {},
+      "image": "/assets/img/products/pivot-adj.jpg",
+      "fit": "contain",
       "datasheet": "",
       "price": ""
     }
