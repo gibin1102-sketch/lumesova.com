@@ -1040,3 +1040,6 @@ a.cat:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) { .btn--wa:hover { color: #0b3d1f; border-color: #1ebe5d; } }
 .btn--wa:focus-visible { color: #0b3d1f; border-color: #1ebe5d; }
 .form-card .form__note { margin-top: -0.6rem; }
+/* Product photos are tall room shots with the fixture near the top: portrait frame, keep the fixture in view */
+.pcard__media { aspect-ratio: 4 / 5; }
+.pcard__media img { object-position: 50% 30%; }

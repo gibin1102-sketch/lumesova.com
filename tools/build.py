@@ -345,7 +345,7 @@ def footer():
       <div>
         <a class="footer-brand" href="/" aria-label="{s['name']} home"><span class="logo-mark" aria-hidden="true"></span><span class="wordmark wordmark--lg" aria-hidden="true"><span class="wordmark__name">Lumesova</span><span class="wordmark__sub">{sub_letters("Lighting Studio")}</span></span></a>
         <p class="footer-tagline">{s['tagline']}</p>
-        <p class="footer-tag">A premium lighting design consultancy in Dubai. We design the lighting and supply the fixtures for villas, hotels, workspaces and developments, from concept to fixture.</p>
+        <p class="footer-tag">We design the light, then deliver it. From concept to fixture, Lumesova designs, sources and supplies the exact approved lighting for villas, hotels, workspaces and developments across the UAE.</p>
         {f'<div class="socials footer-socials">{socials}</div>' if socials else ''}
       </div>
       <div class="footer-cols">
