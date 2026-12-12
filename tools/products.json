@@ -27,8 +27,8 @@
       "title_em": "specified with care.",
       "title_lead": "Established brands,",
       "intro": "Premium fixtures from established international manufacturers, chosen for light quality, reliable optics and proper after-sales support. Ideal where the lighting is a feature of the space.",
-      "image": "1775866914966-5bd2194c464f",
-      "image_alt": "Hotel lobby with a grand chandelier and warm layered lighting"
+      "image": "local:lobby-spiral-pendant",
+      "image_alt": "Lobby with a sculptural ring pendant"
     },
     {
       "key": "essentials",
@@ -37,8 +37,8 @@
       "title_em": "well chosen.",
       "title_lead": "Everyday lighting,",
       "intro": "Dependable, good value fixtures for the spaces that simply need to work well: corridors, back of house, apartments and refurbishments. Selected by our designers, so value never means poor light.",
-      "image": "1680416124510-5eae1beca412",
-      "image_alt": "Open-plan apartment with layered cove, kitchen and accent lighting"
+      "image": "local:open-plan-living-kitchen",
+      "image_alt": "Open-plan living room and kitchen with layered lighting"
     }
   ],
   "categories": [
@@ -55,12 +55,12 @@
         "essentials": "Well-made pendants, wall and ceiling lights that look good and last, for homes, apartments and hospitality spaces on a sensible budget."
       },
       "image": {
-        "brand": "1625244724120-1fd1d34d00f6",
-        "essentials": "1758448511255-ac2a24a135d7"
+        "brand": "local:lobby-spiral-pendant",
+        "essentials": "local:restaurant-pendants"
       },
       "image_alt": {
-        "brand": "Hotel lobby with a statement chandelier",
-        "essentials": "Reception lobby with a sculptural ring pendant"
+        "brand": "Lobby with a sculptural ring pendant",
+        "essentials": "Restaurant with large drum pendants and warm light"
       }
     },
     {
@@ -76,12 +76,12 @@
         "essentials": "Reliable downlights, panels and spotlights for offices, corridors, apartments and back of house, specified to the right light levels."
       },
       "image": {
-        "brand": "1640357897497-599b4fc84f51",
-        "essentials": "1703289773827-7f838dbd5558"
+        "brand": "local:office-entrance-night",
+        "essentials": "local:curved-light-lines"
       },
       "image_alt": {
-        "brand": "Interior with precise architectural and linear lighting",
-        "essentials": "Dark interior with precise accent lighting"
+        "brand": "Office building entrance lit at night",
+        "essentials": "Flowing curved lines of light over a reflective courtyard"
       },
       "groups": {
         "essentials": [
@@ -124,12 +124,12 @@
         "essentials": "Dependable LED strips, aluminium profiles and diffusers for coves, shelves, kitchens and joinery."
       },
       "image": {
-        "brand": "1560257084-d568f6eb7b29",
-        "essentials": "1666585607888-3f6fe0b323d8"
+        "brand": "local:hotel-corridor",
+        "essentials": "local:lounge-lit-niches"
       },
       "image_alt": {
-        "brand": "Curved corridor washed with concealed cove lighting",
-        "essentials": "Living space with warm cove lighting and a city view"
+        "brand": "Hotel corridor with warm cove lighting",
+        "essentials": "Lounge with glowing arched niches"
       }
     },
     {
@@ -145,12 +145,12 @@
         "essentials": "Drivers, dimmers and smart switches that make everyday lighting easy to control and kind on energy bills."
       },
       "image": {
-        "brand": "1680416124510-5eae1beca412",
-        "essentials": "1644057501622-dfa7dd26dbfb"
+        "brand": "local:open-plan-living-kitchen",
+        "essentials": "local:open-plan-living-kitchen"
       },
       "image_alt": {
-        "brand": "Open-plan living space with scene-controlled lighting",
-        "essentials": "Bedroom with soft concealed lighting"
+        "brand": "Open-plan living room and kitchen with layered lighting",
+        "essentials": "Open-plan living room and kitchen with layered lighting"
       }
     },
     {
@@ -166,12 +166,12 @@
         "essentials": "Wall, garden, path and step lights for villas and residential communities, rated for outdoor use in the UAE."
       },
       "image": {
-        "brand": "1793244838695-360a290add40",
-        "essentials": "1707189856923-46dd41ea2bdc"
+        "brand": "local:lit-pavilion-building",
+        "essentials": "local:garden-path-dusk"
       },
       "image_alt": {
-        "brand": "Modern building façade illuminated at night",
-        "essentials": "Contemporary villa and pool illuminated at dusk"
+        "brand": "Pavilion building glowing at night",
+        "essentials": "Garden path lit with low warm light at dusk"
       }
     }
   ],

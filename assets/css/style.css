@@ -1121,3 +1121,35 @@ a.cat:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
 .psub__n { min-width: 0; height: auto; padding: 0; background: none; font-size: 0.75rem; }
 .psub[aria-selected="true"] .psub__n { background: none; color: rgba(255,255,255,.7); }
 .js .ptabs__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Soft crossfade between pages (Chrome/Edge/Safari), instead of a hard white flash */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
+}
+
+/* Phones: each product menu is one swipeable line instead of a tall stack */
+@media (max-width: 720px) {
+  .jump, .psubs {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    margin-inline: calc(var(--gutter, 1rem) * -1); padding-inline: var(--gutter, 1rem); scroll-padding-inline: var(--gutter, 1rem);
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .jump::-webkit-scrollbar, .psubs::-webkit-scrollbar { display: none; }
+  .jump a, .psub { flex: none; white-space: nowrap; }
+}
+
+/* Phones: compact page banners (less empty space, smaller type, one-line breadcrumbs) */
+@media (max-width: 720px) {
+  .page-hero, .page-hero--product { min-height: 0; }
+  .page-hero__content { padding-top: calc(var(--header-h) + 1.25rem); padding-bottom: 1.75rem; }
+  .page-hero .breadcrumbs { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; gap: 0.35rem; font-size: 0.66rem; letter-spacing: 0.1em;
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  .page-hero .breadcrumbs li + li::before { margin-right: 0.35rem; }
+  .page-hero .breadcrumbs li:first-child { display: none; }
+  .page-hero .breadcrumbs li:nth-child(2)::before { content: none; }
+  .page-hero--product .page-hero__content .eyebrow { display: none; }
+  .page-hero__content .h1 { margin-top: 0.6rem; font-size: clamp(1.9rem, 1.4rem + 3vw, 2.4rem); line-height: 1.08; }
+  .page-hero__content .lead { margin-top: 0.6rem; font-size: 0.98rem; line-height: 1.55; }
+  .ptab { min-height: 40px; }
+}

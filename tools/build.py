@@ -194,7 +194,10 @@ def head(meta, css_v, js_v):
     desc = meta["description"]
     canonical = page_url(slug) if not meta.get("noindex") else ""
     og = meta.get("og_image")
-    og_url = unsplash(og, 1200).replace("&w=1200", "&w=1200&h=630") if og else SITE["url"] + SITE["og_default"]
+    if og and og.startswith("local:"):
+        og_url = SITE["url"] + f"/assets/img/photos/{og[6:]}-1200.jpg"
+    else:
+        og_url = unsplash(og, 1200).replace("&w=1200", "&w=1200&h=630") if og else SITE["url"] + SITE["og_default"]
     schemas = []
     if slug == "":
         schemas += [org_schema(), website_schema()]
@@ -240,7 +243,6 @@ def head(meta, css_v, js_v):
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap">
 <link rel="preload" href="/assets/img/logo-mark.svg" as="image" type="image/svg+xml" crossorigin>
 <link rel="preload" href="/assets/fonts/isonorm-regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -455,7 +457,7 @@ def product_card(p):
 def cta_block(title_html, lead, interest):
     return f"""
   <section class="cta" data-glow>
-    <div class="cta__media">[[img 1744776411221-702f2848b0b2 | Elegant restaurant with warm ambient lighting | 100vw]]</div>
+    <div class="cta__media">[[img local:restaurant-pendants | Restaurant with large drum pendants and warm light | 100vw]]</div>
     <div class="container cta__inner">
       <span class="eyebrow">Supply enquiry</span>
       <h2 class="h1">{title_html}</h2>

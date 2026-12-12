@@ -371,6 +371,37 @@
     item.querySelectorAll(".mega a").forEach(function (a) { a.addEventListener("click", function () { set(false); }); });
   });
 
+  /* ---- Category chips: the next category page opens at the same spot, not at the top ---- */
+  (function () {
+    var jump = document.querySelector(".jump");
+    if (!jump) return;
+    var cur = jump.querySelector('[aria-current="page"]');   /* phones: show the current category in the swipe row */
+    if (cur && jump.scrollWidth > jump.clientWidth) jump.scrollLeft = cur.offsetLeft - jump.offsetLeft - 16;
+    try {
+      var y = sessionStorage.getItem("lsJumpY");
+      if (y !== null && sessionStorage.getItem("lsJumpTo") === location.pathname) {
+        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+        var off = parseFloat(y), moved = false;
+        var place = function () { if (!moved) window.scrollTo({ top: jump.getBoundingClientRect().top + window.scrollY - off, behavior: "instant" }); };
+        ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (ev) { window.addEventListener(ev, function () { moved = true; }, { once: true, passive: true }); });
+        place();
+        requestAnimationFrame(place);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+        window.addEventListener("load", place, { once: true });
+        setTimeout(place, 600);
+      }
+      sessionStorage.removeItem("lsJumpY"); sessionStorage.removeItem("lsJumpTo");
+    } catch (e) {}
+    jump.addEventListener("click", function (e) {
+      var a = e.target.closest("a");
+      if (!a) return;
+      try {
+        sessionStorage.setItem("lsJumpY", String(jump.getBoundingClientRect().top));
+        sessionStorage.setItem("lsJumpTo", new URL(a.href).pathname);
+      } catch (err) {}
+    });
+  })();
+
   /* ---- Product tabs (Internal / External and their types). Without JS every panel simply shows ---- */
   $$("[data-tabs]").forEach(function (list) {
     var tabs = [].slice.call(list.querySelectorAll('[role="tab"]'));
