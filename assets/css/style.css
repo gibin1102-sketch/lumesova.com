@@ -1153,3 +1153,10 @@ a.cat:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
   .page-hero__content .lead { margin-top: 0.6rem; font-size: 0.98rem; line-height: 1.55; }
   .ptab { min-height: 40px; }
 }
+
+/* Brand names on the collection page; brand tabs swipe on phones */
+.brands-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem 2rem; padding-block: 1.25rem; border-block: 1px solid var(--line); }
+.brands-line > span:not(.eyebrow) { font-family: var(--brand-font, var(--sans)); font-size: 1.05rem; letter-spacing: 0.18em; color: var(--ink); }
+.ptabs__groups { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.ptabs__groups::-webkit-scrollbar { display: none; }
+.ptab { flex: none; margin-bottom: 0; }

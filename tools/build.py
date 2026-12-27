@@ -437,12 +437,12 @@ def product_card(p):
     if re.fullmatch(r"\d{10,13}-[0-9a-f]{12}", img):
         media = render_img(f"{img} | {p.get('name','')} | (min-width: 1080px) 30vw, (min-width: 640px) 45vw, 100vw")
     elif img:
-        media = f'<img src="{e(img)}" alt="{e(p.get("name"))}" loading="lazy" decoding="async">'
+        media = f'<img src="{e(img)}" alt="{e(' '.join(x for x in (p.get('brand'), p.get('name')) if x))}" loading="lazy" decoding="async">'
     else:
         media = '<span class="pcard__noimg" aria-hidden="true">' + ICONS["design"] + "</span>"
     specs = "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in (p.get("specs") or {}).items() if v)
     by = " · ".join(x for x in (e(p.get("brand")), e(p.get("code"))) if x)
-    ask = wa_link(f"Hello Lumesova, I would like the price and availability of {p.get('name','')}" + (f" ({p.get('code')})" if p.get("code") else "") + ".")
+    ask = wa_link(f"Hello Lumesova, I would like the price and availability of {(p.get('brand', '') + ' ' + p.get('name', '')).strip()}" + (f" ({p.get('code')})" if p.get("code") else "") + ".")
     sheet = f'<a class="link-arrow" href="{e(p["datasheet"])}" target="_blank" rel="noopener">Datasheet {ICONS["arrow"]}</a>' if p.get("datasheet") else ""
     price = f'<p class="pcard__price">{e(p["price"])}</p>' if p.get("price") else ""
     fit = " pcard--contain" if p.get("fit") == "contain" else ""
@@ -500,6 +500,8 @@ def build_products(css_v, js_v, sitemap):
         k = col["key"]
         other = next(c for c in cols if c["key"] != k)
         # Collection page
+        names = sorted({p["brand"] for p in items if p.get("collection") == k and p.get("brand")})
+        brands_line = f'      <p class="brands-line mt-3" data-reveal><span class="eyebrow">Brands</span> {"".join(f"<span>{html.escape(n)}</span>" for n in names)}</p>\n' if names else ""
         cards = ""
         for c in cats:
             n = sum(1 for p in items if p.get("collection") == k and p.get("category") == c["key"])
@@ -521,7 +523,7 @@ def build_products(css_v, js_v, sitemap):
       </div>
       <div class="cats cats--5">{cards}
       </div>
-      <p class="muted mt-3" data-reveal>Looking for something else? See the <a class="link-arrow" href="/products/{other['key']}/">{other['name']} [[icon:arrow]]</a></p>
+{brands_line}      <p class="muted mt-3" data-reveal>Looking for something else? See the <a class="link-arrow" href="/products/{other['key']}/">{other['name']} [[icon:arrow]]</a></p>
     </div>
   </section>
 {cta_block('Need fixtures supplied? <em>We will handle it.</em>', 'Send us your list or your drawings and we will come back with a supply proposal.', 'Specification and supply')}
@@ -538,6 +540,12 @@ def build_products(css_v, js_v, sitemap):
                 (f'<a class="filter" href="/products/{k}/{o["slug"]}/" aria-current="page">{o["name"]}</a>' if o is c
                  else f'<a class="filter" href="/products/{k}/{o["slug"]}/">{o["name"]}</a>') for o in cats)
             groups = (c.get("groups") or {}).get(k)
+            if not groups and any(p.get("type") for p in mine):   # brand tabs, then product types, taken from the products
+                groups = []
+                for b in sorted({p["brand"] for p in mine}):
+                    types = list(dict.fromkeys(p["type"] for p in mine if p["brand"] == b))
+                    subs = [{"key": re.sub(r"[^a-z0-9]+", "-", t.lower()), "name": t, "type": t} for t in types]
+                    groups.append({"key": b.lower(), "name": b, "subs": subs if len(subs) > 1 else []})
             def empty_panel(label):
                 ask = wa_link(f"Hello Lumesova, please send me the {col['name']} catalogue for {label.lower()}.")
                 return f"""<div class="pempty" data-reveal>
@@ -558,15 +566,16 @@ def build_products(css_v, js_v, sitemap):
                         stabs, spanels = "", ""
                         for si, sb in enumerate(g["subs"]):
                             sid = f"s-{g['key']}-{sb['key']}"
-                            prods = [p for p in mine if p.get("group") == g["key"] and p.get("sub") == sb["key"]]
+                            prods = [p for p in mine if p.get("group") == g["key"] and (p.get("type") == sb["type"] if "type" in sb else p.get("sub") == sb["key"])]
                             stabs += f'<button type="button" role="tab" id="t-{sid}" aria-controls="{sid}" aria-selected="{"true" if si == 0 else "false"}" class="psub">{sb["name"]}<span class="psub__n">{len(prods)}</span></button>'
                             inner = ('<div class="pgrid">' + "".join(product_card(p) for p in prods) + "</div>") if prods else empty_panel(sb["name"])
                             spanels += f'<div class="ptabs__panel" role="tabpanel" id="{sid}" aria-labelledby="t-{sid}"><h3 class="ptabs__title">{sb["name"]}</h3>{inner}</div>'
                         body_g = f'<div class="psubs" role="tablist" aria-label="{g["name"]} types" data-tabs>{stabs}</div>{spanels}'
                     else:
-                        body_g = empty_panel(f"{g['name']} {c['name']}")
+                        prods = [p for p in mine if p.get("group") == g["key"]]
+                        body_g = ('<div class="pgrid">' + "".join(product_card(p) for p in prods) + "</div>") if prods else empty_panel(f"{g['name']} {c['name']}")
                     gpanels += f'<section class="ptabs__group" role="tabpanel" id="{gid}" aria-labelledby="t-{gid}"><h2 class="sr-only">{g["name"]}</h2>{body_g}</section>'
-                grid = f'<div class="ptabs"><div class="ptabs__groups" role="tablist" aria-label="Collections" data-tabs>{gtabs}</div>{gpanels}</div>'
+                grid = f'<div class="ptabs"><div class="ptabs__groups" role="tablist" aria-label="{'Brands' if k == 'brand' else 'Collections'}" data-tabs>{gtabs}</div>{gpanels}</div>'
             elif mine:
                 grid = '<div class="pgrid">' + "".join(product_card(p) for p in mine) + "</div>"
             else:
