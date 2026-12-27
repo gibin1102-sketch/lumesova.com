@@ -33,11 +33,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap">
 <link rel="preload" href="/assets/img/logo-mark.svg" as="image" type="image/svg+xml" crossorigin>
 <link rel="preload" href="/assets/fonts/isonorm-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/style.css?v=feb53cff5f">
+<link rel="stylesheet" href="/assets/css/style.css?v=1f8c9e37aa">
 <script>
 (function(d){d.className+=' js';setTimeout(function(){if(!window.__lumesova){d.className=d.className.replace(/\bjs\b/,'')+' is-loaded';}},3500);})(document.documentElement);
 </script>
-<script src="/assets/js/main.js?v=b414b761a0" defer></script>
+<script src="/assets/js/main.js?v=36a49d1753" defer></script>
 
 </head>
 <body>
@@ -89,12 +89,20 @@
       <p class="lead">DALI, KNX, Casambi and wireless control systems, keypads, sensors and drivers, matched to the control design for every scene.</p>
     </div>
   </section>
-  <section class="section section--tight" style="padding-bottom:0">
+  <div class="pbar" data-pbar data-src="/assets/products-search.json?v=a897934e">
     <div class="container">
-      <nav class="jump" aria-label="Brand collection categories"><a class="filter" href="/products/brand/decorative-lighting/">Decorative lighting</a><a class="filter" href="/products/brand/architectural-and-commercial/">Architectural and commercial</a><a class="filter" href="/products/brand/led-strips-and-profiles/">LED strips and profiles</a><a class="filter" href="/products/brand/drivers-controls-and-smart/" aria-current="page">Drivers, controls and smart</a><a class="filter" href="/products/brand/outdoor-lighting/">Outdoor lighting</a></nav>
+      <div class="pbar__row">
+        <nav class="jump" aria-label="Brand collection categories"><a class="filter" href="/products/brand/decorative-lighting/">Decorative lighting</a><a class="filter" href="/products/brand/architectural-and-commercial/">Architectural and commercial</a><a class="filter" href="/products/brand/led-strips-and-profiles/">LED strips and profiles</a><a class="filter" href="/products/brand/drivers-controls-and-smart/" aria-current="page">Drivers, controls and smart</a><a class="filter" href="/products/brand/outdoor-lighting/">Outdoor lighting</a></nav>
+        <div class="psearch" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input type="search" id="psearch" placeholder="Search products or brands" aria-label="Search products or brands" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="psuggest">
+        </div>
+        <div class="psuggest" id="psuggest" role="listbox" aria-label="Product suggestions" hidden></div>
+      </div>
+      
     </div>
-  </section>
-  <section class="section">
+  </div>
+  <section class="section pbrowse">
     <div class="container">
       <div class="pempty" data-reveal>
           <span class="eyebrow">Catalogue</span>

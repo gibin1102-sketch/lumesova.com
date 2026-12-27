@@ -56,7 +56,7 @@
     }
     if (header && !doc.classList.contains("menu-open")) {
       var goingDown = y > lastY && y > 400;
-      header.classList.toggle("is-hidden", goingDown);
+      header.classList.toggle("is-hidden", goingDown && !$("[data-pbar]"));   // product pages: header stays
     }
     lastY = y;
     ticking = false;
@@ -299,6 +299,126 @@
       });
     });
   }
+
+  /* ---- Product type filter (brand collection): one mixed list, filtered by type ---- */
+  var pfilter = $("[data-pfilter]");
+  if (pfilter) {
+    var pcards = $$(".pcard[data-type]");
+    pfilter.addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      var type = btn.getAttribute("data-ptype"), n = 0;
+      $$("button", pfilter).forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      pcards.forEach(function (c) {
+        var show = type === "all" || c.getAttribute("data-type") === type;
+        c.hidden = !show;
+        if (show) { n++; c.classList.add("is-in"); }
+      });
+      var bar = $("[data-pbar]"), grid = $(".pbrowse");   // deep in the list: go back to the first result
+      var top = grid.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - (header ? header.offsetHeight : 0);
+      if (window.scrollY > top + 4) window.scrollTo({ top: top, behavior: "instant" });
+      var live = $("[data-pstatus]");
+      if (live) live.textContent = n + " products shown";
+    });
+  }
+
+  /* ---- Product search with suggestions, and jumping to a chosen product ---- */
+  (function () {
+    var bar = $("[data-pbar]");
+    if (!bar) return;
+    function setBar() { doc.style.setProperty("--pbar-h", bar.offsetHeight + "px"); }
+    setBar();
+    window.addEventListener("resize", setBar);
+    $$(".jump, .psubs", bar).forEach(function (row) {   // fade the edge only while there is more to swipe to
+      function more() { row.classList.toggle("has-more", row.scrollWidth - row.clientWidth - row.scrollLeft > 8); }
+      row.addEventListener("scroll", more, { passive: true });
+      window.addEventListener("resize", more);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(more);
+      more();
+      row.addEventListener("click", function (e) {   // bring the chosen filter fully into view
+        var b = e.target.closest("button");
+        if (b) row.scrollTo({ left: b.offsetLeft - row.offsetLeft - 40, behavior: "smooth" });
+      });
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(setBar);
+
+    function reveal() {
+      var card = location.hash.indexOf("#p-") === 0 && document.getElementById(location.hash.slice(1));
+      if (!card) return;
+      for (var n = card.parentElement; n; n = n.parentElement) {   // open the tabs it sits in
+        if (n.getAttribute("role") === "tabpanel") {
+          var tab = document.getElementById(n.getAttribute("aria-labelledby"));
+          if (tab) tab.click();
+        }
+      }
+      if (card.hidden) { var all = $('[data-ptype="all"]'); if (all) all.click(); }
+      card.classList.add("is-in", "is-found");
+      function go() { card.scrollIntoView({ block: "start", behavior: "instant" }); }
+      go();
+      setTimeout(go, 350);
+      setTimeout(function () { card.classList.remove("is-found"); }, 3200);
+    }
+    window.addEventListener("hashchange", reveal);
+    setTimeout(reveal, 0);
+
+    var input = $("#psearch"), box = $("#psuggest"), data = null, active = -1;
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    function plain(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+    function open(on) { box.hidden = !on; input.setAttribute("aria-expanded", on ? "true" : "false"); if (!on) { active = -1; input.removeAttribute("aria-activedescendant"); } }
+    function draw() {
+      if (!data) return;
+      var q = plain(input.value.trim());
+      active = -1;
+      if (!q) {
+        box.innerHTML = '<p class="psuggest__h">Suggestions</p><div class="psuggest__chips">' +
+          ["Pendants", "Floor lamps", "Wall lights", "Downlights", "Magnetic track", "Bollards", "In-ground", "FARO", "NOVALUCE", "UNILAMP"].map(function (t) {
+            return '<button type="button" class="psub" data-q="' + t + '">' + t + "</button>";
+          }).join("") + "</div>";
+        return open(true);
+      }
+      var words = q.split(/\s+/);
+      var hits = data.filter(function (p) { return words.every(function (w) { return p.k.indexOf(w) > -1; }); });
+      hits.sort(function (a, b) { return (plain(b.n).indexOf(q) === 0) - (plain(a.n).indexOf(q) === 0); });
+      box.innerHTML = hits.length
+        ? '<p class="psuggest__h">' + hits.length + (hits.length === 1 ? " product" : " products") + "</p>" + hits.slice(0, 30).map(function (p, i) {
+            return '<a class="psuggest__i" role="option" id="ps-' + i + '" href="' + esc(p.u) + '"><img src="' + esc(p.i) + '" alt="" width="44" height="55" loading="lazy">' +
+              "<span><b>" + esc(p.n) + "</b><small>" + esc([p.b || p.c, p.t].join(" \u00b7 ")) + "</small></span></a>";
+          }).join("")
+        : '<p class="psuggest__h">No match</p><p class="psuggest__none">We can still source it. <a href="/contact/?interest=Specification%20and%20supply">Ask our team</a></p>';
+      open(true);
+    }
+    function load() {
+      if (data) return draw();
+      fetch(bar.getAttribute("data-src")).then(function (r) { return r.json(); }).then(function (d) {
+        d.forEach(function (p) { p.k = plain([p.n, p.b, p.t, p.c].join(" ")); });
+        data = d;
+        if (document.activeElement === input) draw();
+      }).catch(function () {});
+    }
+    input.addEventListener("focus", load);
+    input.addEventListener("click", load);
+    input.addEventListener("input", load);
+    input.addEventListener("keydown", function (e) {
+      var opts = $$(".psuggest__i", box);
+      if (e.key === "Escape") { open(false); input.blur(); return; }
+      if (e.key === "Enter" && opts.length) { e.preventDefault(); opts[Math.max(active, 0)].click(); return; }
+      if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || !opts.length) return;
+      e.preventDefault();
+      active = (active + (e.key === "ArrowDown" ? 1 : opts.length - (active < 0 ? 0 : 1))) % opts.length;
+      opts.forEach(function (o, i) { o.setAttribute("aria-selected", i === active ? "true" : "false"); });
+      input.setAttribute("aria-activedescendant", opts[active].id);
+      opts[active].scrollIntoView({ block: "nearest" });
+    });
+    box.addEventListener("mousedown", function (e) { if (e.target.closest("button")) e.preventDefault(); });   // keep the field focused
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-q]");
+      if (b) { input.value = b.getAttribute("data-q"); input.focus(); draw(); return; }
+      var a = e.target.closest("a");
+      if (a) { open(false); input.blur(); if (a.hash === location.hash && a.pathname === location.pathname) { e.preventDefault(); reveal(); } }
+    });
+    document.addEventListener("click", function (e) { if (!e.target.closest(".pbar__row")) open(false); });
+    document.addEventListener("focusin", function (e) { if (!e.target.closest(".psearch, .psuggest")) open(false); });
+  })();
 
   /* ---- Enquiry form: validates, then hands off to WhatsApp or email ---- */
   var form = $("#enquiry-form");
