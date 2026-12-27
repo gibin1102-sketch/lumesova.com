@@ -380,7 +380,7 @@
       var hits = data.filter(function (p) { return words.every(function (w) { return p.k.indexOf(w) > -1; }); });
       hits.sort(function (a, b) { return (plain(b.n).indexOf(q) === 0) - (plain(a.n).indexOf(q) === 0); });
       box.innerHTML = hits.length
-        ? '<p class="psuggest__h">' + hits.length + (hits.length === 1 ? " product" : " products") + "</p>" + hits.slice(0, 30).map(function (p, i) {
+        ? '<p class="psuggest__h">' + "Products</p>" + hits.slice(0, 30).map(function (p, i) {
             return '<a class="psuggest__i" role="option" id="ps-' + i + '" href="' + esc(p.u) + '"><img src="' + esc(p.i) + '" alt="" width="44" height="55" loading="lazy">' +
               "<span><b>" + esc(p.n) + "</b><small>" + esc([p.b || p.c, p.t].join(" \u00b7 ")) + "</small></span></a>";
           }).join("")

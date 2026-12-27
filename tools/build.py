@@ -533,7 +533,7 @@ def build_products(css_v, js_v, sitemap):
         cards = ""
         for c in cats:
             n = sum(1 for p in items if p.get("collection") == k and p.get("category") == c["key"])
-            count = f"{n} product{'s' if n != 1 else ''}" if n else c["summary"][k]
+            count = c["summary"][k]
             cards += f"""
         <a class="cat" href="/products/{k}/{c['slug']}/" data-reveal>
           <div class="cat__media">[[img {c['image'][k]} | {c['image_alt'][k]} | (min-width: 1080px) 20vw, (min-width: 700px) 33vw, 50vw]]</div>
@@ -591,7 +591,7 @@ def build_products(css_v, js_v, sitemap):
                         for si, sb in enumerate(g["subs"]):
                             sid = f"s-{g['key']}-{sb['key']}"
                             prods = [p for p in mine if p.get("group") == g["key"] and p.get("sub") == sb["key"]]
-                            stabs += f'<button type="button" role="tab" id="t-{sid}" aria-controls="{sid}" aria-selected="{"true" if si == 0 else "false"}" class="psub">{sb["name"]}<span class="psub__n">{len(prods)}</span></button>'
+                            stabs += f'<button type="button" role="tab" id="t-{sid}" aria-controls="{sid}" aria-selected="{"true" if si == 0 else "false"}" class="psub">{sb["name"]}</button>'
                             inner = ('<div class="pgrid">' + "".join(product_card(p) for p in prods) + "</div>") if prods else empty_panel(sb["name"])
                             spanels += f'<div class="ptabs__panel" role="tabpanel" id="{sid}" aria-labelledby="t-{sid}"><h3 class="ptabs__title">{sb["name"]}</h3>{inner}</div>'
                         body_g = f'<div class="psubs" role="tablist" aria-label="{g["name"]} types" data-tabs>{stabs}</div>{spanels}'
@@ -604,7 +604,7 @@ def build_products(css_v, js_v, sitemap):
                 types = list(dict.fromkeys(p["type"] for p in mine))
                 def pill(value, label, n, on):
                     return (f'<button type="button" class="psub" data-ptype="{html.escape(value)}" aria-pressed="{on}">'
-                            f'{html.escape(label)}<span class="psub__n">{n}</span></button>')
+                            f'{html.escape(label)}</button>')
                 pills = pill("all", "All", len(mine), "true") + "".join(
                     pill(t, t, sum(1 for p in mine if p["type"] == t), "false") for t in types)
                 order = []
